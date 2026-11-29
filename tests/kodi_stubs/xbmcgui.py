@@ -1,0 +1,65 @@
+NOTIFICATION_INFO, NOTIFICATION_WARNING, NOTIFICATION_ERROR = "info", "warning", "error"
+INPUT_ALPHANUM = 0
+notifications = []
+input_answers = []
+
+
+class ListItem(object):
+    def __init__(self, label="", label2="", path="", offscreen=False):
+        self.label = label
+        self.path = path
+        self.art = {}
+        self.properties = {}
+        self.info = {}
+        self.context = []
+        self.mime = None
+        self.content_lookup = True
+
+    def setArt(self, art):
+        self.art.update(art)
+
+    def setProperty(self, key, value):
+        self.properties[key] = value
+
+    def getProperty(self, key):
+        return self.properties.get(key, "")
+
+    def setInfo(self, kind, info):
+        self.info.update(info)
+
+    def addContextMenuItems(self, items):
+        self.context.extend(items)
+
+    def setPath(self, path):
+        self.path = path
+
+    def getPath(self):
+        return self.path
+
+    def setMimeType(self, mime):
+        self.mime = mime
+
+    def setContentLookup(self, value):
+        self.content_lookup = value
+
+    def getLabel(self):
+        return self.label
+
+
+class Dialog(object):
+    def notification(self, heading, message, icon="", time=5000, sound=True):
+        notifications.append((message, icon))
+
+    def input(self, heading, defaultt="", type=INPUT_ALPHANUM, option=0, autoclose=0):
+        return input_answers.pop(0) if input_answers else ""
+
+
+class DialogProgressBG(object):
+    def create(self, heading, message=""):
+        pass
+
+    def update(self, percent=0, heading="", message=""):
+        pass
+
+    def close(self):
+        pass

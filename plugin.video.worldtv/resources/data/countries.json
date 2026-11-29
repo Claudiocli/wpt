@@ -1,0 +1,806 @@
+[
+{
+"code": "AD",
+"name": "Andorra",
+"languages": [
+"cat"
+]
+},
+{
+"code": "AE",
+"name": "United Arab Emirates",
+"languages": [
+"ara"
+]
+},
+{
+"code": "AF",
+"name": "Afghanistan",
+"languages": [
+"pus",
+"fas"
+]
+},
+{
+"code": "AL",
+"name": "Albania",
+"languages": [
+"sqi"
+]
+},
+{
+"code": "AM",
+"name": "Armenia",
+"languages": [
+"hye"
+]
+},
+{
+"code": "AO",
+"name": "Angola",
+"languages": [
+"por"
+]
+},
+{
+"code": "AR",
+"name": "Argentina",
+"languages": [
+"spa"
+]
+},
+{
+"code": "AT",
+"name": "Austria",
+"languages": [
+"deu"
+]
+},
+{
+"code": "AU",
+"name": "Australia",
+"languages": [
+"eng"
+]
+},
+{
+"code": "AZ",
+"name": "Azerbaijan",
+"languages": [
+"aze"
+]
+},
+{
+"code": "BA",
+"name": "Bosnia and Herzegovina",
+"languages": [
+"bos",
+"hrv",
+"srp"
+]
+},
+{
+"code": "BD",
+"name": "Bangladesh",
+"languages": [
+"ben"
+]
+},
+{
+"code": "BE",
+"name": "Belgium",
+"languages": [
+"nld",
+"fra",
+"deu"
+]
+},
+{
+"code": "BG",
+"name": "Bulgaria",
+"languages": [
+"bul"
+]
+},
+{
+"code": "BH",
+"name": "Bahrain",
+"languages": [
+"ara"
+]
+},
+{
+"code": "BO",
+"name": "Bolivia",
+"languages": [
+"spa"
+]
+},
+{
+"code": "BR",
+"name": "Brazil",
+"languages": [
+"por"
+]
+},
+{
+"code": "BY",
+"name": "Belarus",
+"languages": [
+"bel",
+"rus"
+]
+},
+{
+"code": "CA",
+"name": "Canada",
+"languages": [
+"eng",
+"fra"
+]
+},
+{
+"code": "CH",
+"name": "Switzerland",
+"languages": [
+"deu",
+"fra",
+"ita"
+]
+},
+{
+"code": "CL",
+"name": "Chile",
+"languages": [
+"spa"
+]
+},
+{
+"code": "CN",
+"name": "China",
+"languages": [
+"zho"
+]
+},
+{
+"code": "CO",
+"name": "Colombia",
+"languages": [
+"spa"
+]
+},
+{
+"code": "CR",
+"name": "Costa Rica",
+"languages": [
+"spa"
+]
+},
+{
+"code": "CU",
+"name": "Cuba",
+"languages": [
+"spa"
+]
+},
+{
+"code": "CY",
+"name": "Cyprus",
+"languages": [
+"ell",
+"tur"
+]
+},
+{
+"code": "CZ",
+"name": "Czech Republic",
+"languages": [
+"ces"
+]
+},
+{
+"code": "DE",
+"name": "Germany",
+"languages": [
+"deu"
+]
+},
+{
+"code": "DK",
+"name": "Denmark",
+"languages": [
+"dan"
+]
+},
+{
+"code": "DO",
+"name": "Dominican Republic",
+"languages": [
+"spa"
+]
+},
+{
+"code": "DZ",
+"name": "Algeria",
+"languages": [
+"ara"
+]
+},
+{
+"code": "EC",
+"name": "Ecuador",
+"languages": [
+"spa"
+]
+},
+{
+"code": "EE",
+"name": "Estonia",
+"languages": [
+"est"
+]
+},
+{
+"code": "EG",
+"name": "Egypt",
+"languages": [
+"ara"
+]
+},
+{
+"code": "ES",
+"name": "Spain",
+"languages": [
+"spa",
+"cat"
+]
+},
+{
+"code": "ET",
+"name": "Ethiopia",
+"languages": [
+"amh"
+]
+},
+{
+"code": "FI",
+"name": "Finland",
+"languages": [
+"fin",
+"swe"
+]
+},
+{
+"code": "FR",
+"name": "France",
+"languages": [
+"fra"
+]
+},
+{
+"code": "GE",
+"name": "Georgia",
+"languages": [
+"kat"
+]
+},
+{
+"code": "GH",
+"name": "Ghana",
+"languages": [
+"eng"
+]
+},
+{
+"code": "GR",
+"name": "Greece",
+"languages": [
+"ell"
+]
+},
+{
+"code": "GT",
+"name": "Guatemala",
+"languages": [
+"spa"
+]
+},
+{
+"code": "HK",
+"name": "Hong Kong",
+"languages": [
+"zho",
+"eng"
+]
+},
+{
+"code": "HN",
+"name": "Honduras",
+"languages": [
+"spa"
+]
+},
+{
+"code": "HR",
+"name": "Croatia",
+"languages": [
+"hrv"
+]
+},
+{
+"code": "HU",
+"name": "Hungary",
+"languages": [
+"hun"
+]
+},
+{
+"code": "ID",
+"name": "Indonesia",
+"languages": [
+"ind"
+]
+},
+{
+"code": "IE",
+"name": "Ireland",
+"languages": [
+"eng",
+"gle"
+]
+},
+{
+"code": "IL",
+"name": "Israel",
+"languages": [
+"heb",
+"ara"
+]
+},
+{
+"code": "IN",
+"name": "India",
+"languages": [
+"hin",
+"eng"
+]
+},
+{
+"code": "IQ",
+"name": "Iraq",
+"languages": [
+"ara",
+"kur"
+]
+},
+{
+"code": "IR",
+"name": "Iran",
+"languages": [
+"fas"
+]
+},
+{
+"code": "IS",
+"name": "Iceland",
+"languages": [
+"isl"
+]
+},
+{
+"code": "IT",
+"name": "Italy",
+"languages": [
+"ita"
+]
+},
+{
+"code": "JM",
+"name": "Jamaica",
+"languages": [
+"eng"
+]
+},
+{
+"code": "JO",
+"name": "Jordan",
+"languages": [
+"ara"
+]
+},
+{
+"code": "JP",
+"name": "Japan",
+"languages": [
+"jpn"
+]
+},
+{
+"code": "KE",
+"name": "Kenya",
+"languages": [
+"eng",
+"swa"
+]
+},
+{
+"code": "KR",
+"name": "South Korea",
+"languages": [
+"kor"
+]
+},
+{
+"code": "KW",
+"name": "Kuwait",
+"languages": [
+"ara"
+]
+},
+{
+"code": "KZ",
+"name": "Kazakhstan",
+"languages": [
+"kaz",
+"rus"
+]
+},
+{
+"code": "LB",
+"name": "Lebanon",
+"languages": [
+"ara"
+]
+},
+{
+"code": "LT",
+"name": "Lithuania",
+"languages": [
+"lit"
+]
+},
+{
+"code": "LU",
+"name": "Luxembourg",
+"languages": [
+"ltz",
+"fra",
+"deu"
+]
+},
+{
+"code": "LV",
+"name": "Latvia",
+"languages": [
+"lav"
+]
+},
+{
+"code": "LY",
+"name": "Libya",
+"languages": [
+"ara"
+]
+},
+{
+"code": "MA",
+"name": "Morocco",
+"languages": [
+"ara"
+]
+},
+{
+"code": "MD",
+"name": "Moldova",
+"languages": [
+"ron"
+]
+},
+{
+"code": "ME",
+"name": "Montenegro",
+"languages": [
+"srp"
+]
+},
+{
+"code": "MK",
+"name": "North Macedonia",
+"languages": [
+"mkd"
+]
+},
+{
+"code": "MT",
+"name": "Malta",
+"languages": [
+"mlt",
+"eng"
+]
+},
+{
+"code": "MX",
+"name": "Mexico",
+"languages": [
+"spa"
+]
+},
+{
+"code": "MY",
+"name": "Malaysia",
+"languages": [
+"msa"
+]
+},
+{
+"code": "NG",
+"name": "Nigeria",
+"languages": [
+"eng"
+]
+},
+{
+"code": "NL",
+"name": "Netherlands",
+"languages": [
+"nld"
+]
+},
+{
+"code": "NO",
+"name": "Norway",
+"languages": [
+"nor"
+]
+},
+{
+"code": "NZ",
+"name": "New Zealand",
+"languages": [
+"eng"
+]
+},
+{
+"code": "OM",
+"name": "Oman",
+"languages": [
+"ara"
+]
+},
+{
+"code": "PA",
+"name": "Panama",
+"languages": [
+"spa"
+]
+},
+{
+"code": "PE",
+"name": "Peru",
+"languages": [
+"spa"
+]
+},
+{
+"code": "PH",
+"name": "Philippines",
+"languages": [
+"fil",
+"eng"
+]
+},
+{
+"code": "PK",
+"name": "Pakistan",
+"languages": [
+"urd",
+"eng"
+]
+},
+{
+"code": "PL",
+"name": "Poland",
+"languages": [
+"pol"
+]
+},
+{
+"code": "PT",
+"name": "Portugal",
+"languages": [
+"por"
+]
+},
+{
+"code": "PY",
+"name": "Paraguay",
+"languages": [
+"spa"
+]
+},
+{
+"code": "QA",
+"name": "Qatar",
+"languages": [
+"ara"
+]
+},
+{
+"code": "RO",
+"name": "Romania",
+"languages": [
+"ron"
+]
+},
+{
+"code": "RS",
+"name": "Serbia",
+"languages": [
+"srp"
+]
+},
+{
+"code": "RU",
+"name": "Russia",
+"languages": [
+"rus"
+]
+},
+{
+"code": "SA",
+"name": "Saudi Arabia",
+"languages": [
+"ara"
+]
+},
+{
+"code": "SE",
+"name": "Sweden",
+"languages": [
+"swe"
+]
+},
+{
+"code": "SG",
+"name": "Singapore",
+"languages": [
+"eng",
+"msa",
+"zho"
+]
+},
+{
+"code": "SI",
+"name": "Slovenia",
+"languages": [
+"slv"
+]
+},
+{
+"code": "SK",
+"name": "Slovakia",
+"languages": [
+"slk"
+]
+},
+{
+"code": "SM",
+"name": "San Marino",
+"languages": [
+"ita"
+]
+},
+{
+"code": "SN",
+"name": "Senegal",
+"languages": [
+"fra"
+]
+},
+{
+"code": "SV",
+"name": "El Salvador",
+"languages": [
+"spa"
+]
+},
+{
+"code": "SY",
+"name": "Syria",
+"languages": [
+"ara"
+]
+},
+{
+"code": "TH",
+"name": "Thailand",
+"languages": [
+"tha"
+]
+},
+{
+"code": "TN",
+"name": "Tunisia",
+"languages": [
+"ara"
+]
+},
+{
+"code": "TR",
+"name": "Turkey",
+"languages": [
+"tur"
+]
+},
+{
+"code": "TW",
+"name": "Taiwan",
+"languages": [
+"zho"
+]
+},
+{
+"code": "UA",
+"name": "Ukraine",
+"languages": [
+"ukr"
+]
+},
+{
+"code": "UK",
+"name": "United Kingdom",
+"languages": [
+"eng"
+]
+},
+{
+"code": "US",
+"name": "United States",
+"languages": [
+"eng"
+]
+},
+{
+"code": "UY",
+"name": "Uruguay",
+"languages": [
+"spa"
+]
+},
+{
+"code": "UZ",
+"name": "Uzbekistan",
+"languages": [
+"uzb"
+]
+},
+{
+"code": "VA",
+"name": "Vatican City",
+"languages": [
+"ita"
+]
+},
+{
+"code": "VE",
+"name": "Venezuela",
+"languages": [
+"spa"
+]
+},
+{
+"code": "VN",
+"name": "Vietnam",
+"languages": [
+"vie"
+]
+},
+{
+"code": "ZA",
+"name": "South Africa",
+"languages": [
+"eng",
+"afr"
+]
+}
+]

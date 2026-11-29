@@ -1,0 +1,197 @@
+"""Drive the whole plugin through the fake Kodi modules."""
+import json
+from urllib.parse import parse_qsl, urlparse
+
+import pytest
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+import xbmcplugin
+from conftest import ADDON, SAMPLE_M3U
+from resources.lib import plugin as plugin_mod
+from resources.lib.fetcher import Fetcher
+
+BASE = "plugin://plugin.video.worldtv/"
+PAGES = {
+    "https://iptv-org.github.io/iptv/countries/it.m3u": SAMPLE_M3U,
+    "https://iptv-org.github.io/iptv/index.m3u": SAMPLE_M3U,
+    "https://my.example/list.m3u": "#EXTM3U\n#EXTINF:-1,My Channel\nhttp://my.example/1.ts\n",
+}
+
+
+@pytest.fixture(autouse=True)
+def kodi(tmp_path, monkeypatch):
+    xbmcaddon.info.update(path=ADDON, profile=str(tmp_path / "profile"))
+    xbmcaddon.settings.clear()
+    xbmcaddon.settings.update(use_isa=True, cache_hours=12, group_by_category=True,
+                              hide_not_247=False, hide_geo_blocked=False)
+    xbmcplugin.reset()
+    del xbmcgui.notifications[:]
+    del xbmc.builtins[:]
+
+    def fake_download(self, url):
+        if url not in PAGES:
+            raise IOError("404 " + url)
+        return PAGES[url]
+    monkeypatch.setattr(Fetcher, "_download", fake_download)
+
+
+def run(query=""):
+    xbmcplugin.reset()
+    plugin_mod.Plugin([BASE, "1", query]).run()
+    return xbmcplugin.directory
+
+
+def params_of(url):
+    return dict(parse_qsl(urlparse(url).query))
+
+
+def labels():
+    return [item.label for _, item, _ in xbmcplugin.directory["items"]]
+
+
+def test_root_menu():
+    d = run()
+    assert d["succeeded"] is True
+    assert labels() == ["#30000", "#30001", "#30002", "#30003", "#30006", "#30004", "#30005", "#30007"]
+
+
+def test_countries_use_bundled_fallback_with_flags():
+    d = run("?action=countries")
+    assert d["succeeded"]
+    by_label = {item.label: (url, item) for url, item, _ in d["items"]}
+    url, item = by_label["Italy"]
+    assert params_of(url) == {"action": "list", "kind": "countries", "code": "IT", "title": "Italy"}
+    assert item.art["thumb"].endswith("/it.png")
+
+
+def test_small_country_list_is_flat_and_playable():
+    run("?action=list&kind=countries&code=IT")
+    items = xbmcplugin.directory["items"]
+    assert len(items) == 5  # less than 20 channels -> no sub-folders
+    assert all(not is_folder for _, _, is_folder in items)
+    assert all(item.getProperty("IsPlayable") == "true" for _, item, _ in items)
+
+
+def test_grouping_when_many_channels(monkeypatch):
+    big = "#EXTM3U\n" + "".join(
+        '#EXTINF:-1 group-title="%s",Ch %d\nhttp://x/%d\n' % ("News" if i % 2 else "Sport", i, i) for i in range(30))
+    monkeypatch.setitem(PAGES, "https://iptv-org.github.io/iptv/countries/de.m3u", big)
+    run("?action=list&kind=countries&code=DE")
+    assert labels() == ["[B]#30008[/B] (30)", "News (15)", "Sport (15)"]
+    news_url = xbmcplugin.directory["items"][1][0]
+    run("?" + urlparse(news_url).query)
+    assert len(xbmcplugin.directory["items"]) == 15
+    run("?action=list&kind=countries&code=DE")
+    all_url = xbmcplugin.directory["items"][0][0]
+    assert len(run("?" + urlparse(all_url).query)["items"]) == 30
+
+
+def test_filters_applied():
+    xbmcaddon.settings.update(hide_geo_blocked=True, hide_not_247=True)
+    run("?action=list&kind=countries&code=IT")
+    assert len(labels()) == 3
+
+
+def test_network_error_fails_gracefully():
+    d = run("?action=list&kind=countries&code=ZZ")
+    assert d["succeeded"] is False
+    assert xbmcgui.notifications
+
+
+def _play_url(index):
+    run("?action=list&kind=countries&code=IT")
+    return xbmcplugin.directory["items"][index][0]
+
+
+def test_play_hls_with_headers_uses_isa():
+    url = _play_url(1)
+    run("?" + urlparse(url).query)
+    item = xbmcplugin.resolved["item"]
+    assert xbmcplugin.resolved["succeeded"]
+    assert item.getPath() == "https://example.org/news/playlist.m3u8?token=1"
+    assert item.properties["inputstream"] == "inputstream.adaptive"
+    assert "manifest_type" not in " ".join(item.properties)  # Kodi 21+
+    assert "Referer=https%3A%2F%2Fwww.example.org%2F" in item.properties["inputstream.adaptive.stream_headers"]
+
+
+def test_play_without_isa_puts_headers_in_url():
+    xbmcaddon.settings["use_isa"] = False
+    url = _play_url(1)
+    run("?" + urlparse(url).query)
+    item = xbmcplugin.resolved["item"]
+    assert item.getPath().startswith("https://example.org/news/playlist.m3u8?token=1|User-Agent=")
+    assert "inputstream" not in item.properties
+
+
+def test_kodi19_sets_manifest_type(monkeypatch):
+    monkeypatch.setitem(xbmc.info_labels, "System.BuildVersion", "19.5")
+    run("?" + urlparse(_play_url(0)).query)
+    assert xbmcplugin.resolved["item"].properties["inputstream.adaptive.manifest_type"] == "hls"
+
+
+def test_play_updates_recent():
+    run("?" + urlparse(_play_url(2)).query)
+    run("?" + urlparse(_play_url(0)).query)
+    run("?action=recent")
+    assert labels()[1:] == ["Rai 1 (1080p) [Geo-blocked]", 'Cartoon "Fun", Channel [Not 24/7]']
+    run("?action=recent_clear")
+    run("?action=recent")
+    assert labels() == []
+
+
+def test_favourites_add_remove():
+    run("?action=list&kind=countries&code=IT")
+    _, item, _ = xbmcplugin.directory["items"][0]
+    label, command = item.context[0]
+    assert label == "#30010"
+    add_url = command[len("RunPlugin("):-1]
+    run("?" + urlparse(add_url).query)
+    assert "Container.Refresh" in xbmc.builtins
+    run("?action=favourites")
+    assert labels() == ["Rai 1 (1080p) [Geo-blocked]"]
+    _, fav_item, _ = xbmcplugin.directory["items"][0]
+    assert fav_item.context[0][0] == "#30011"
+    run("?" + urlparse(fav_item.context[0][1][len("RunPlugin("):-1]).query)
+    run("?action=favourites")
+    assert labels() == []
+
+
+def test_search_includes_custom_playlists():
+    xbmcaddon.settings.update(custom_name_1="Mine", custom_url_1="https://my.example/list.m3u")
+    xbmcgui.input_answers.append("channel")
+    run("?action=search&q=")
+    assert sorted(labels()) == ['Cartoon "Fun", Channel [Not 24/7]', "My Channel"]
+    run("?action=search")
+    assert labels() == ["[B]#30024[/B]", "channel"]
+
+
+def test_custom_playlists():
+    run("?action=custom")
+    assert xbmcaddon.opened_settings  # nothing configured -> open settings
+    xbmcaddon.settings.update(custom_name_2="Mine", custom_url_2="https://my.example/list.m3u")
+    run("?action=custom")
+    assert labels() == ["Mine"]
+    run("?" + urlparse(xbmcplugin.directory["items"][0][0]).query)
+    assert labels() == ["My Channel"]
+
+
+def test_unknown_action():
+    assert run("?action=nope")["succeeded"] is False
+
+
+def test_play_payload_is_json():
+    data = params_of(_play_url(0))
+    assert data["action"] == "play"
+    assert json.loads(data["ch"])["tvg_id"] == "Rai1.it@SD"
+
+
+def test_other_group_with_empty_name(monkeypatch):
+    big = "#EXTM3U\n" + "".join(
+        '#EXTINF:-1 group-title="%s",Ch %d\nhttp://x/%d\n' % ("News" if i % 2 else "", i, i) for i in range(30))
+    monkeypatch.setitem(PAGES, "https://iptv-org.github.io/iptv/countries/fr.m3u", big)
+    run("?action=list&kind=countries&code=FR")
+    assert labels()[1] == "#30009 (15)"
+    run("?" + urlparse(xbmcplugin.directory["items"][1][0]).query)
+    assert len(labels()) == 15 and all(not f for _, _, f in xbmcplugin.directory["items"])
