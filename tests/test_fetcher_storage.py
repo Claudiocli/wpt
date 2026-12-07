@@ -13,8 +13,8 @@ class FakeResponse(object):
     def __init__(self, body, headers=None):
         self.body, self.headers = body, headers or {}
 
-    def read(self):
-        return self.body
+    def read(self, size=-1):
+        return self.body if size < 0 else self.body[:size]
 
     def close(self):
         pass
@@ -90,3 +90,19 @@ def test_corrupted_file(tmp_path):
     path = tmp_path / "bad.json"
     path.write_text("{not json", encoding="utf-8")
     assert ChannelList(str(path)).load() == []
+
+
+def test_download_size_limit(tmp_path, monkeypatch):
+    from resources.lib import fetcher as fetcher_mod
+    monkeypatch.setattr(fetcher_mod, "MAX_DOWNLOAD_BYTES", 10)
+    f = Fetcher(str(tmp_path), opener=Opener(b"x" * 11))
+    with pytest.raises(FetchError):
+        f.get_text("https://x/big")
+
+
+def test_gzip_bomb_refused(tmp_path, monkeypatch):
+    from resources.lib import fetcher as fetcher_mod
+    monkeypatch.setattr(fetcher_mod, "MAX_TEXT_BYTES", 1000)
+    f = Fetcher(str(tmp_path), opener=Opener(gzip.compress(b"a" * 100000)))
+    with pytest.raises(FetchError):
+        f.get_text("https://x/bomb")

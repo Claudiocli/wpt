@@ -30,7 +30,7 @@ World TV ha un suo repository Kodi, ospitato in questo repository GitHub (cartel
 
 1. In Kodi abilita **Impostazioni → Sistema → Add-on → Sorgenti sconosciute**.
 2. Scarica **una volta sola** il repository:
-   `https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/claude/kodi-world-tv-plugin-qbx91s/repo/repository.worldtv-1.0.0.zip`
+   `https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/claude/kodi-world-tv-plugin-qbx91s/repo/repository.worldtv-1.0.1.zip`
    (su Fire TV con l'app *Downloader*) e installalo da **Add-on → Installa da file zip**.
 3. **Add-on → Installa da repository → World TV Repository → Add-on video → World TV → Installa**.
 
@@ -105,8 +105,18 @@ python3 -m pytest -q
 - Controllo automatico dei link non funzionanti
 - GitHub Action che ricostruisce `repo/` automaticamente a ogni push
 
+## Protezione e sicurezza
+
+- **Canali a pagamento nascosti**: i canali con nomi di servizi a pagamento (Sky, DAZN, beIN, Canal+, HBO, Eurosport, ...) sono nascosti di default, anche nelle playlist personali e nella sezione TV: un link gratuito a questi canali è quasi sempre pirata. Eccezione: Sky TG24, gratuito in Italia. Elenco in `PAID_PATTERNS` (`resources/lib/catalog.py`).
+- **Contenuti per adulti nascosti** di default.
+- **Avviso di uso responsabile** da accettare al primo avvio.
+- **Download protetti**: limiti di dimensione, protezione da "zip bomb" e da file XML con entità (attacchi che esauriscono la memoria).
+- **Repository verificato**: Kodi controlla l'impronta SHA-256 di ogni ZIP prima di installarlo.
+
+Le due opzioni di filtro si trovano in *Impostazioni → Generale → Protezione*.
+
 ## Nota legale
 
 L'add-on elenca solo link pubblicati da terzi (iptv-org raccoglie stream liberamente accessibili). La disponibilità dipende dalle emittenti e alcuni canali possono essere visibili solo in certi Paesi. Usa playlist personali solo se hai il diritto di accedere a quei contenuti.
 
-Licenza: MIT (vedi `plugin.video.worldtv/LICENSE`).
+Licenza: **GPL-2.0-or-later**, la stessa di Kodi (vedi `LICENSE`). Il software è fornito senza alcuna garanzia.

@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 claudiocli
 """HTTP download with an on-disk cache.
 
 If the network fails, a stale cached copy is returned instead of an error,
@@ -13,6 +15,22 @@ import time
 from urllib.request import Request, urlopen
 
 DEFAULT_USER_AGENT = "Mozilla/5.0 (Kodi; plugin.video.worldtv)"
+
+# Safety limits: a broken or malicious source must not fill the memory or
+# the disk of a small device such as a Fire TV Stick.
+MAX_DOWNLOAD_BYTES = 150 * 1024 * 1024
+MAX_TEXT_BYTES = 100 * 1024 * 1024
+
+
+def gunzip_limited(data, limit=None):
+    """Decompress gzip data, refusing anything that expands beyond ``limit``."""
+    if limit is None:
+        limit = MAX_TEXT_BYTES
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as handle:
+        out = handle.read(limit + 1)
+    if len(out) > limit:
+        raise FetchError("Decompressed data too large")
+    return out
 
 
 class FetchError(Exception):
@@ -63,7 +81,9 @@ class Fetcher(object):
         })
         response = self._opener(request, timeout=self.timeout)
         try:
-            data = response.read()
+            data = response.read(MAX_DOWNLOAD_BYTES + 1)
+            if len(data) > MAX_DOWNLOAD_BYTES:
+                raise FetchError("Download too large: %s" % url)
             encoding = ""
             if hasattr(response, "headers") and response.headers is not None:
                 encoding = response.headers.get("Content-Encoding", "") or ""
@@ -72,13 +92,13 @@ class Fetcher(object):
             if close:
                 close()
         if encoding.lower() == "gzip":
-            data = gzip.decompress(data)
+            data = gunzip_limited(data, MAX_DOWNLOAD_BYTES)
         return data
 
     def _download(self, url):
         data = self._download_bytes(url)
         if data[:2] == b"\x1f\x8b":
-            data = gzip.decompress(data)
+            data = gunzip_limited(data)
         return data.decode("utf-8", errors="replace")
 
     def get_file(self, url, ttl=None):
@@ -112,6 +132,8 @@ class Fetcher(object):
         if not url.lower().startswith(("http://", "https://")):
             path = url[7:] if url.startswith("file://") else url
             try:
+                if os.path.getsize(path) > MAX_TEXT_BYTES:
+                    raise FetchError("File too large: %s" % path)
                 return self._read_cache(path)
             except (IOError, OSError) as exc:
                 raise FetchError("Cannot read %s: %s" % (path, exc))

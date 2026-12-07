@@ -65,7 +65,7 @@ def test_export_with_gzip_guide(tmp_path):
     fav = Channel("My fav", "http://fav/1")
     out = tmp_path / "tv"
     res = livetv.export(catalog, fetcher, str(out), ["it", "zz"], favourites=[fav],
-                        epg_urls=["https://epg.example/it.xml.gz"], hide_geo_blocked=False)
+                        epg_urls=["https://epg.example/it.xml.gz"])
     assert res.channels == 6 and res.with_guide == 2 and res.programmes == 2
     assert len(res.errors) == 1  # country "ZZ" does not exist
 
@@ -81,7 +81,7 @@ def test_export_with_gzip_guide(tmp_path):
 
 def test_export_without_guide(tmp_path):
     fetcher = FakeFetcher({"https://iptv-org.github.io/iptv/countries/it.m3u": SAMPLE_M3U})
-    res = livetv.export(IptvOrg(fetcher), fetcher, str(tmp_path), ["IT"], hide_geo_blocked=True)
+    res = livetv.export(IptvOrg(fetcher), fetcher, str(tmp_path), ["IT"], filters={"hide_geo_blocked": True})
     assert res.channels == 4 and res.with_guide == 0
     assert "<tv>" in (tmp_path / "guide.xml").read_text(encoding="utf-8")
 
@@ -131,3 +131,14 @@ def test_auto_refresh_respects_settings_and_age(monkeypatch):
 def test_service_starts_and_stops():
     from resources.lib import service
     service.run()  # stub Monitor aborts immediately
+
+
+def test_unsafe_xml_refused(tmp_path):
+    import pytest
+    bomb = tmp_path / "bomb.xml"
+    bomb.write_text('<?xml version="1.0"?><!DOCTYPE tv [<!ENTITY a "aaaa">]><tv>&a;</tv>')
+    with pytest.raises(ValueError):
+        livetv.read_epg_channels(str(bomb))
+    ok = tmp_path / "ok.xml"
+    ok.write_text('<?xml version="1.0"?><!DOCTYPE tv SYSTEM "xmltv.dtd"><tv><channel id="a"><display-name>A</display-name></channel></tv>')
+    assert livetv.read_epg_channels(str(ok)) == {"a": ["A"]}

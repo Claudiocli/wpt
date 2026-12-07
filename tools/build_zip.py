@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 claudiocli
 """Build installable ZIPs: dist/<addon id>-<version>.zip
 
 Usage: python3 tools/build_zip.py [addon folder ...]   (default: plugin.video.worldtv)

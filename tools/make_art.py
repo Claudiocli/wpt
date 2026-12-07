@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 claudiocli
 """Draw the add-on icon (512x512) and fanart (1920x1080) with Pillow.
 
 Replace the generated images with your own artwork whenever you like.

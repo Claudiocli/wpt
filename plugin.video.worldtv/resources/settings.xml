@@ -41,6 +41,18 @@
                     </control>
                 </setting>
             </group>
+            <group id="3" label="30130">
+                <setting id="hide_paid" type="boolean" label="30128" help="">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="hide_adult" type="boolean" label="30129" help="">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
             <group id="2" label="30101">
                 <setting id="use_isa" type="boolean" label="30102" help="">
                     <level>0</level>

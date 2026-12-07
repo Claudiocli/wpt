@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 claudiocli
 """Background service: keeps the live TV channel list and guide up to date."""
 
 import xbmc

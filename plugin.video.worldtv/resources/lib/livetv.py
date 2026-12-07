@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 claudiocli
 """Live TV export for Kodi's "TV" section (via IPTV Simple Client).
 
 Writes two local files:
@@ -49,12 +51,29 @@ def id_key(tvg_id):
 
 # -- XMLTV reading ----------------------------------------------------------------
 
+def _has_inline_dtd(head):
+    """True for '<!ENTITY ...>' or '<!DOCTYPE tv [ ... ]>' (an internal subset)."""
+    upper = head.upper()
+    if b"<!ENTITY" in upper:
+        return True
+    start = upper.find(b"<!DOCTYPE")
+    if start < 0:
+        return False
+    declaration = upper[start:upper.find(b">", start) + 1 or len(upper)]
+    return b"[" in declaration
+
+
 def _open_xml(path):
     with open(path, "rb") as handle:
         magic = handle.read(2)
-    if magic == b"\x1f\x8b":
-        return gzip.open(path, "rb")
-    return open(path, "rb")
+    opener = gzip.open if magic == b"\x1f\x8b" else open
+    # XMLTV guides never need entities: refusing them blocks "billion laughs"
+    # style files that would exhaust the memory while parsing.
+    with opener(path, "rb") as handle:
+        head = handle.read(64 * 1024)
+    if _has_inline_dtd(head):
+        raise ValueError("Unsafe XML (entities) in %s" % path)
+    return opener(path, "rb")
 
 
 def read_epg_channels(path):
@@ -184,7 +203,7 @@ class ExportResult(object):
 
 
 def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_group="Favourites",
-           epg_urls=(), hide_not_247=False, hide_geo_blocked=False, progress=None):
+           epg_urls=(), filters=None, progress=None):
     """Create ``channels.m3u`` and ``guide.xml`` in ``out_dir``.
 
     countries: list of country codes; favourites: list of Channel.
@@ -202,7 +221,7 @@ def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_gro
     entries, seen = [], set()
 
     def add(channels, group):
-        for channel in filter_channels(channels, hide_not_247, hide_geo_blocked):
+        for channel in filter_channels(channels, **(filters or {})):
             if channel.url not in seen:
                 seen.add(channel.url)
                 entries.append((channel, group))

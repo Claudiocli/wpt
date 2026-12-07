@@ -23,6 +23,8 @@ def test_repo_is_up_to_date():
         addon_id, version = source.get("id"), source.get("version")
         assert published.get(addon_id) == version, "run tools/build_repo.py"
         zip_path = os.path.join(REPO, addon_id, "%s-%s.zip" % (addon_id, version))
+        with open(zip_path, "rb") as handle, open(zip_path + ".sha256", encoding="ascii") as digest:
+            assert hashlib.sha256(handle.read()).hexdigest() == digest.read().strip()
         names = zipfile.ZipFile(zip_path).namelist()
         assert "%s/addon.xml" % addon_id in names
         # the zipped code must be the current code

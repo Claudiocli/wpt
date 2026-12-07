@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 claudiocli
 """Generate the Kodi strings.po files from a single table.
 
 Edit STRINGS below, then run:  python3 tools/gen_strings.py
@@ -66,6 +68,19 @@ STRINGS = {
             "Paesi e fonti della guida si cambiano nelle impostazioni dell'add-on (TV in diretta)."),
     30035: ("Some sources could not be downloaded (see the Kodi log)",
             "Alcune fonti non sono state scaricate (vedi il log di Kodi)"),
+    30036: ("Responsible use", "Uso responsabile"),
+    30037: ("World TV does not host any stream: it only shows links to channels that broadcasters "
+            "make freely available on the Internet.[CR][CR]"
+            "Watch only content you have the right to watch. Using playlists with pay channels "
+            "without a subscription (piracy) is illegal and can lead to fines for viewers too.[CR][CR]"
+            "Channels that look like pay TV or adult content are hidden by default (Settings > General).",
+            "World TV non ospita alcuno stream: mostra solo link a canali che le emittenti rendono "
+            "liberamente disponibili su Internet.[CR][CR]"
+            "Guarda solo contenuti che hai il diritto di vedere. Usare playlist con canali a pagamento "
+            "senza abbonamento (pirateria) è illegale e può comportare multe anche per chi guarda.[CR][CR]"
+            "I canali che sembrano a pagamento o per adulti sono nascosti di default (Impostazioni > Generale)."),
+    30038: ("I agree", "Accetto"),
+    30039: ("Exit", "Esci"),
     # settings
     30100: ("General", "Generale"),
     30101: ("Playback", "Riproduzione"),
@@ -95,6 +110,10 @@ STRINGS = {
     30125: ("Update every (hours)", "Aggiorna ogni (ore)"),
     30126: ("Update now", "Aggiorna ora"),
     30127: ("Open IPTV Simple Client settings", "Apri impostazioni di IPTV Simple Client"),
+    30128: ("Hide channels that look like pay TV (recommended)",
+            "Nascondi i canali che sembrano a pagamento (consigliato)"),
+    30129: ("Hide adult content (recommended)", "Nascondi i contenuti per adulti (consigliato)"),
+    30130: ("Protection", "Protezione"),
 }
 
 HEADER = '''# Kodi Media Center language file

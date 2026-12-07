@@ -138,6 +138,22 @@ msgctxt "#30035"
 msgid "Some sources could not be downloaded (see the Kodi log)"
 msgstr ""
 
+msgctxt "#30036"
+msgid "Responsible use"
+msgstr ""
+
+msgctxt "#30037"
+msgid "World TV does not host any stream: it only shows links to channels that broadcasters make freely available on the Internet.[CR][CR]Watch only content you have the right to watch. Using playlists with pay channels without a subscription (piracy) is illegal and can lead to fines for viewers too.[CR][CR]Channels that look like pay TV or adult content are hidden by default (Settings > General)."
+msgstr ""
+
+msgctxt "#30038"
+msgid "I agree"
+msgstr ""
+
+msgctxt "#30039"
+msgid "Exit"
+msgstr ""
+
 msgctxt "#30100"
 msgid "General"
 msgstr ""
@@ -244,5 +260,17 @@ msgstr ""
 
 msgctxt "#30127"
 msgid "Open IPTV Simple Client settings"
+msgstr ""
+
+msgctxt "#30128"
+msgid "Hide channels that look like pay TV (recommended)"
+msgstr ""
+
+msgctxt "#30129"
+msgid "Hide adult content (recommended)"
+msgstr ""
+
+msgctxt "#30130"
+msgid "Protection"
 msgstr ""
 

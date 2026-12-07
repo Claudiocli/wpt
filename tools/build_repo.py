@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 claudiocli
 """Build the Kodi repository in repo/ (served from GitHub).
 
     python3 tools/build_repo.py
 
 For every add-on folder listed in ADDONS it writes
-    repo/<id>/<id>-<version>.zip      the installable zip
+    repo/<id>/<id>-<version>.zip      the installable zip (+ .sha256 checksum)
     repo/<id>/addon.xml, icon, fanart  shown by Kodi while browsing
 and then repo/addons.xml + addons.xml.md5 (Kodi checks the md5 to find
 updates) and repo/index.html (lets Kodi browse the folder as a file source).
@@ -46,6 +48,11 @@ def main():
         addon_id, version = addon_info(src)
         target_dir = os.path.join(REPO, addon_id)
         zip_path = build(src, target_dir)
+        # Kodi checks every downloaded zip against <zip>.sha256 (see <hashes>)
+        with open(zip_path, "rb") as handle:
+            digest = hashlib.sha256(handle.read()).hexdigest()
+        with open(zip_path + ".sha256", "w", encoding="ascii", newline="\n") as handle:
+            handle.write(digest)
         shutil.copy(os.path.join(src, "addon.xml"), target_dir)
         for asset in asset_paths(src):
             dest = os.path.join(target_dir, asset)

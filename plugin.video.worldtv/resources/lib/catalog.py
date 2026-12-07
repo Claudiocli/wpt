@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 claudiocli
 """Channel catalogue based on the public iptv-org project.
 
 iptv-org (https://github.com/iptv-org/iptv) collects links to TV channels
@@ -9,6 +11,7 @@ host any stream: it only reads the public playlists.
 import io
 import json
 import os
+import re
 import unicodedata
 
 from .m3u import parse_m3u
@@ -116,12 +119,43 @@ class IptvOrg(object):
         return parse_m3u(self.fetcher.get_text(self.index_url()))
 
 
-def filter_channels(channels, hide_not_247=False, hide_geo_blocked=False):
+# Brands of pay-TV services: such channels are not legitimately free, so a
+# free link to them is very likely pirated. Matched on the normalised name.
+# "sky tg24" is excluded because it is a free channel in Italy.
+PAID_PATTERNS = [
+    r"\bsky\b(?!\s*tg\s*24)", r"\bdazn\b", r"\bbe\s?in\b", r"\bcanal\s?(\+|plus)",
+    r"\bhbo\b", r"\bcinemax\b", r"\bshowtime\b", r"\bstarz\b", r"\bnetflix\b",
+    r"\bprime\s?video\b", r"\bdisney\s?(\+|plus)", r"\bparamount\s?(\+|plus)",
+    r"\beurosport\b", r"\bespn\b", r"\bfox\s?sports?\b", r"\bbt\s?sport\b",
+    r"\btnt\s?sports?\b", r"\bmovistar\b", r"\bpremier\s?sports?\b", r"\bnba\s?tv\b",
+    r"\bmediaset\s?premium\b", r"\binfinity\s?(\+|plus)", r"\bnow\s?tv\b",
+    r"\bsportitalia\s?plus\b", r"\bppv\b", r"\bpay\s?per\s?view\b",
+]
+ADULT_PATTERNS = [r"\bxxx\b", r"\badult", r"\bporn", r"\berotic", r"\bplayboy\b", r"\bhustler\b",
+                  r"\bbrazzers\b", r"\bred\s?light\b", r"\b18\s?\+"]
+_PAID_RE = re.compile("|".join(PAID_PATTERNS))
+_ADULT_RE = re.compile("|".join(ADULT_PATTERNS))
+
+
+def looks_paid(channel):
+    return bool(_PAID_RE.search(normalize(channel.name)))
+
+
+def looks_adult(channel):
+    return bool(_ADULT_RE.search(normalize(channel.name + " " + channel.group)))
+
+
+def filter_channels(channels, hide_not_247=False, hide_geo_blocked=False,
+                    hide_paid=True, hide_adult=True):
     result = []
     for channel in channels:
         if hide_not_247 and channel.not_247:
             continue
         if hide_geo_blocked and channel.geo_blocked:
+            continue
+        if hide_paid and looks_paid(channel):
+            continue
+        if hide_adult and looks_adult(channel):
             continue
         result.append(channel)
     return result

@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 claudiocli
 """M3U / M3U8 playlist parser.
 
 Pure Python, no Kodi dependencies, so it can be unit-tested anywhere.

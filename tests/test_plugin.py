@@ -1,5 +1,6 @@
 """Drive the whole plugin through the fake Kodi modules."""
 import json
+import os
 from urllib.parse import parse_qsl, urlparse
 
 import pytest
@@ -35,6 +36,8 @@ def kodi(tmp_path, monkeypatch):
             raise IOError("404 " + url)
         return PAGES[url]
     monkeypatch.setattr(Fetcher, "_download", fake_download)
+    os.makedirs(str(tmp_path / "profile"))
+    (tmp_path / "profile" / "disclaimer_accepted").write_text("1")
 
 
 def run(query=""):
@@ -195,3 +198,24 @@ def test_other_group_with_empty_name(monkeypatch):
     assert labels()[1] == "#30009 (15)"
     run("?" + urlparse(xbmcplugin.directory["items"][1][0]).query)
     assert len(labels()) == 15 and all(not f for _, _, f in xbmcplugin.directory["items"])
+
+
+def test_disclaimer_shown_once(tmp_path):
+    os.remove(os.path.join(xbmcaddon.info["profile"], "disclaimer_accepted"))
+    xbmcgui.yesno_answers[:] = [False]
+    assert run()["succeeded"] is False  # declined: nothing is shown
+    xbmcgui.yesno_answers[:] = [True]
+    assert run()["succeeded"] is True
+    assert run()["succeeded"] is True  # accepted once, not asked again (no answers left)
+
+
+def test_paid_and_adult_channels_hidden(monkeypatch):
+    page = "#EXTM3U\n" + "".join("#EXTINF:-1 group-title=\"%s\",%s\nhttp://x/%d\n" % (g, n, i) for i, (n, g) in enumerate([
+        ("Sky Sport Uno", "Sports"), ("Sky TG24", "News"), ("DAZN 1", "Sports"), ("Rai 1", "General"),
+        ("Hot Channel", "XXX"), ("Canal+ Sport", "Sports")]))
+    monkeypatch.setitem(PAGES, "https://iptv-org.github.io/iptv/countries/sm.m3u", page)
+    run("?action=list&kind=countries&code=SM")
+    assert sorted(labels()) == ["Rai 1", "Sky TG24"]
+    xbmcaddon.settings.update(hide_paid=False, hide_adult=False)
+    run("?action=list&kind=countries&code=SM")
+    assert len(labels()) == 6

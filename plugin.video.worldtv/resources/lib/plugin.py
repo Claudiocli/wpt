@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 claudiocli
 """Kodi entry point: routing, directory listings and playback."""
 
 import json
@@ -146,9 +148,13 @@ class Plugin(object):
         xbmcplugin.endOfDirectory(self.handle, succeeded=False)
 
     def _filtered(self, channels):
-        return filter_channels(channels,
-                               hide_not_247=self.setting_bool("hide_not_247"),
-                               hide_geo_blocked=self.setting_bool("hide_geo_blocked"))
+        return filter_channels(channels, **self._filter_options())
+
+    def _filter_options(self):
+        return dict(hide_not_247=self.setting_bool("hide_not_247"),
+                    hide_geo_blocked=self.setting_bool("hide_geo_blocked"),
+                    hide_paid=self.setting_bool("hide_paid", True),
+                    hide_adult=self.setting_bool("hide_adult", True))
 
     def _list_channels(self, channels, sort=True):
         channels = self._filtered(channels)
@@ -424,8 +430,7 @@ class Plugin(object):
                 favourites=self.favourites.load() if self.setting_bool("tv_favourites", True) else [],
                 favourites_group=self.tr(30003),
                 epg_urls=livetv.parse_list(self.setting_str("tv_epg_urls")),
-                hide_not_247=self.setting_bool("hide_not_247"),
-                hide_geo_blocked=self.setting_bool("hide_geo_blocked"),
+                filters=self._filter_options(),
                 progress=(lambda pct, msg: progress.update(pct, message=msg)) if progress else None,
             )
         finally:
@@ -465,8 +470,24 @@ class Plugin(object):
         xbmcplugin.endOfDirectory(self.handle, succeeded=False)
 
     # -- router -------------------------------------------------------------------------
+    def _accept_disclaimer(self):
+        """Show the responsible-use notice once; False if the user declines."""
+        flag = os.path.join(self.profile, "disclaimer_accepted")
+        if os.path.isfile(flag):
+            return True
+        accepted = xbmcgui.Dialog().yesno(self.tr(30036), self.tr(30037),
+                                          nolabel=self.tr(30039), yeslabel=self.tr(30038))
+        if accepted:
+            if not os.path.isdir(self.profile):
+                os.makedirs(self.profile)
+            with open(flag, "w") as handle:
+                handle.write("1")
+        return accepted
+
     def run(self):
         action = self.params.get("action", "root")
+        if action == "root" and not self._accept_disclaimer():
+            return xbmcplugin.endOfDirectory(self.handle, succeeded=False)
         if self.params.get("group_all") and action in ("list", "custom_list"):
             self.params.pop("group", None)
             return self._list_all_ungrouped(action)
