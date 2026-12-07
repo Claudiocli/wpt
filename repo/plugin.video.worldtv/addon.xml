@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.worldtv" name="World TV" version="0.2.0" provider-name="claudiocli">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+        <import addon="inputstream.adaptive" version="19.0.0" optional="true"/>
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="main.py">
+        <provides>video</provides>
+    </extension>
+    <extension point="xbmc.service" library="service.py"/>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">Free-to-air TV channels from all over the world</summary>
+        <summary lang="it_IT">Canali TV gratuiti da tutto il mondo</summary>
+        <description lang="en_GB">Browse free, publicly available TV channels by country, category or language. Channel lists come from the open iptv-org project; you can also add your own M3U playlists. Includes favourites, recently watched and search.</description>
+        <description lang="it_IT">Sfoglia i canali TV gratuiti e pubblicamente disponibili per Paese, categoria o lingua. Le liste provengono dal progetto open source iptv-org; puoi aggiungere anche le tue playlist M3U. Include preferiti, visti di recente e ricerca.</description>
+        <disclaimer lang="en_GB">This add-on does not host any stream. It only lists links published by third parties; availability depends on the broadcasters.</disclaimer>
+        <disclaimer lang="it_IT">Questo add-on non ospita alcuno stream. Elenca solo link pubblicati da terzi; la disponibilità dipende dalle emittenti.</disclaimer>
+        <platform>all</platform>
+        <license>MIT</license>
+        <source>https://github.com/claudiocli/wpt</source>
+        <news>v0.2.0 - Live TV: channel list and guide for the Kodi TV section (IPTV Simple Client)[CR]v0.1.0 - First release</news>
+        <assets>
+            <icon>resources/media/icon.png</icon>
+            <fanart>resources/media/fanart.jpg</fanart>
+        </assets>
+        <reuselanguageinvoker>true</reuselanguageinvoker>
+    </extension>
+</addon>

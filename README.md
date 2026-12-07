@@ -24,13 +24,27 @@ Inoltre:
 - **Filtri**: nascondi i canali geo-bloccati o non disponibili 24/7.
 - Interfaccia in **italiano** e **inglese**.
 
-## Installazione
+## Installazione (dal repository, con aggiornamenti automatici)
 
-```bash
-python3 tools/build_zip.py        # crea dist/plugin.video.worldtv-<versione>.zip
-```
-In Kodi: *Impostazioni → Sistema → Add-on → abilita "Sorgenti sconosciute"*, poi *Add-on → Installa da file zip* e scegli lo ZIP.
-Consigliato: installa anche **InputStream Adaptive** (*Add-on → Installa da repository → Kodi Add-on repository → VideoPlayer InputStream*).
+World TV ha un suo repository Kodi, ospitato in questo repository GitHub (cartella `repo/`): niente server.
+
+1. In Kodi abilita **Impostazioni → Sistema → Add-on → Sorgenti sconosciute**.
+2. Scarica **una volta sola** il repository:
+   `https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/claude/kodi-world-tv-plugin-qbx91s/repo/repository.worldtv-1.0.0.zip`
+   (su Fire TV con l'app *Downloader*) e installalo da **Add-on → Installa da file zip**.
+3. **Add-on → Installa da repository → World TV Repository → Add-on video → World TV → Installa**.
+
+Da qui in poi Kodi installa da solo le nuove versioni.
+
+### Pubblicare un aggiornamento
+
+1. Aumenta `version` in `plugin.video.worldtv/addon.xml` (es. 0.2.0 → 0.2.1) e aggiorna `<news>`.
+2. `python3 tools/build_repo.py` (ricrea `repo/`; il test `tests/test_repo.py` ricorda di farlo).
+3. Commit e push. Kodi controlla il repository all'avvio e periodicamente.
+
+Il repository punta al branch `claude/kodi-world-tv-plugin-qbx91s`: se sposti il codice su un altro branch, cambia gli indirizzi in `repository.worldtv/addon.xml`, alza la sua versione e ricostruisci.
+
+ZIP singolo, senza repository: `python3 tools/build_zip.py` crea `dist/plugin.video.worldtv-<versione>.zip`.
 
 ## Sezione TV di Kodi (canali + guida TV)
 
@@ -66,7 +80,9 @@ plugin.video.worldtv/
         ├── service.py        servizio che aggiorna lista e guida in background
         └── plugin.py         router e interfaccia Kodi
 tests/                        pytest + finti moduli Kodi (tests/kodi_stubs)
-tools/                        build ZIP, generazione traduzioni e grafica
+repository.worldtv/            add-on "repository" per Kodi
+repo/                         repository Kodi pubblicato (generato da tools/build_repo.py)
+tools/                        build ZIP/repository, traduzioni, grafica
 ```
 
 Tutta la logica è in moduli **senza dipendenze da Kodi**, quindi si sviluppa e si testa sul PC:
@@ -87,7 +103,7 @@ python3 -m pytest -q
 
 - Guida TV generata da te con GitHub Actions (iptv-org/epg), per avere più canali con la guida
 - Controllo automatico dei link non funzionanti
-- Repository Kodi personale, per gli aggiornamenti automatici
+- GitHub Action che ricostruisce `repo/` automaticamente a ogni push
 
 ## Nota legale
 

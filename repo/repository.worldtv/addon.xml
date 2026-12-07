@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.worldtv" name="World TV Repository" version="1.0.0" provider-name="claudiocli">
+    <extension point="xbmc.addon.repository" name="World TV Repository">
+        <dir>
+            <info compressed="false">https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/claude/kodi-world-tv-plugin-qbx91s/repo/addons.xml</info>
+            <checksum>https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/claude/kodi-world-tv-plugin-qbx91s/repo/addons.xml.md5</checksum>
+            <datadir zip="true">https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/claude/kodi-world-tv-plugin-qbx91s/repo/</datadir>
+            <hashes>false</hashes>
+        </dir>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">Repository for the World TV add-on</summary>
+        <summary lang="it_IT">Repository dell'add-on World TV</summary>
+        <description lang="en_GB">Install World TV and receive its updates automatically.</description>
+        <description lang="it_IT">Installa World TV e ricevi gli aggiornamenti automaticamente.</description>
+        <platform>all</platform>
+        <license>MIT</license>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
