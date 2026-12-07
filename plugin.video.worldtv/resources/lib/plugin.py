@@ -171,6 +171,7 @@ class Plugin(object):
             (30004, "search", None),
             (30005, "custom", None),
             (30028, "tv_setup", None),
+            (30052, "diagnostics", None),
         ]
         items = [self.folder(self.tr(label), self.url_for(action)) for label, action, _ in menu]
         items.append((self.url_for("settings"), self._settings_item(), False))
@@ -331,6 +332,49 @@ class Plugin(object):
             xbmc.sleep(1000)
             pvrsetup.set_enabled(xbmc, pvrsetup.PVR_ID, True)
             self.notify(self.tr(30051))
+
+    # -- diagnostics: one screen with everything needed to understand a problem --------
+    def diagnostics(self):
+        lines = ["[B]Kodi[/B] %s - World TV %s" % (xbmc.getInfoLabel("System.BuildVersion"),
+                                                     self.addon.getAddonInfo("version"))]
+        try:
+            clients = pvrsetup.enabled_pvr_clients(xbmc)
+            lines.append("[B]PVR attivi / enabled:[/B] %s" % (", ".join(i for i, _ in clients) or "-"))
+        except Exception as exc:
+            lines.append("PVR: %s" % exc)
+        lines.append("[B]IPTV Simple installato / installed:[/B] %s" % bool(
+            xbmc.getCondVisibility("System.HasAddon(%s)" % pvrsetup.PVR_ID)))
+        configs = pvrsetup.read_instance_settings(self.pvr_data_dir)
+        if not configs:
+            lines.append("[B]IPTV Simple config:[/B] - (%s)" % self.pvr_data_dir)
+        for name, values in configs.items():
+            shown = dict((k, values.get(k)) for k in ("ERROR", "kodi_addon_instance_enabled", "m3uPathType",
+                                                         "m3uPath", "m3uUrl", "epgPathType", "epgPath", "epgUrl")
+                         if values.get(k) not in (None, ""))
+            lines.append("[B]%s:[/B] %s" % (name, shown))
+        for file_name in ("channels.m3u", "guide.xml"):
+            path = os.path.join(self.tv_dir, file_name)
+            if os.path.isfile(path):
+                with open(path, "rb") as handle:
+                    data = handle.read()
+                count = data.count(b"#EXTINF") if file_name.endswith(".m3u") else data.count(b"<programme")
+                lines.append("[B]%s:[/B] %d KB, %d %s" % (file_name, len(data) // 1024, count,
+                                                         "canali" if file_name.endswith(".m3u") else "programmi"))
+            else:
+                lines.append("[B]%s:[/B] -" % file_name)
+        last = livetv.last_export_time(self.tv_dir)
+        lines.append("[B]Ultimo aggiornamento / last export:[/B] %s" % (
+            time.strftime("%Y-%m-%d %H:%M", time.localtime(last)) if last else "-"))
+        lines.append("[B]TV:[/B] countries=%s region=%s genres=%s" % (
+            self.setting_str("tv_countries", "IT"), self.setting_str("tv_region") or "-",
+            self.setting_str("tv_genres", "movies documentary religious")))
+        problems = pvrsetup.log_problems(os.path.join(xbmcvfs.translatePath("special://logpath"), "kodi.log"))
+        lines.append("")
+        lines.append("[B]Log (errori PVR / PVR errors):[/B]")
+        lines.extend(problems or ["-"])
+        xbmcgui.Dialog().textviewer(self.tr(30052), "[CR]".join(lines))
+        if self.handle >= 0:
+            xbmcplugin.endOfDirectory(self.handle, succeeded=False)
 
     # -- favourites / recent -----------------------------------------------------
     def favourites_view(self):
@@ -671,6 +715,7 @@ class Plugin(object):
             "clear_cache": self.clear_cache,
             "settings": self.settings,
             "tv_setup": self.tv_setup,
+            "diagnostics": self.diagnostics,
             "regions": self.regions,
             "region_list": self.region_list,
             "choose_region": self.choose_region,

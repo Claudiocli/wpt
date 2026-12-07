@@ -198,6 +198,10 @@ msgctxt "#30051"
 msgid "TV section updated"
 msgstr "Sezione TV aggiornata"
 
+msgctxt "#30052"
+msgid "Diagnostics"
+msgstr "Diagnostica"
+
 msgctxt "#30100"
 msgid "General"
 msgstr "Generale"

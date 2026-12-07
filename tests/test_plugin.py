@@ -57,7 +57,7 @@ def labels():
 def test_root_menu():
     d = run()
     assert d["succeeded"] is True
-    assert labels() == ["#30000", "#30001", "#30002", "#30003", "#30006", "#30004", "#30005", "#30028", "#30007"]
+    assert labels() == ["#30000", "#30001", "#30002", "#30003", "#30006", "#30004", "#30005", "#30028", "#30052", "#30007"]
 
 
 def test_countries_use_bundled_fallback_with_flags():
@@ -272,3 +272,29 @@ def test_choose_region_countries_genres():
         assert xbmcaddon.settings["tv_genres"] == "animation"
     finally:
         xbmc.language[0] = "en"
+
+
+def test_diagnostics_screen(tmp_path, monkeypatch):
+    import xbmcvfs
+    log_dir = tmp_path / "log"
+    log_dir.mkdir()
+    (log_dir / "kodi.log").write_text(
+        "2026-12-07 info <general>: hello\n"
+        "2026-12-07 error <general>: ERROR: AddOnLog: pvr.iptvsimple: Failed to load playlist\n"
+        "2026-12-07 error <general>: ERROR: something unrelated\n", encoding="utf-8")
+    monkeypatch.setattr(xbmcvfs, "translatePath",
+                        lambda p: str(log_dir) if p == "special://logpath" else p)
+    pvr_dir = os.path.join(os.path.dirname(xbmcaddon.info["profile"]), "pvr.iptvsimple")
+    os.makedirs(pvr_dir)
+    with open(os.path.join(pvr_dir, "instance-settings-1.xml"), "w") as handle:
+        handle.write('<settings version="2"><setting id="m3uPath">/x/channels.m3u</setting></settings>')
+    with open(os.path.join(pvr_dir, "instance-settings-2.xml"), "w") as handle:
+        handle.write("<settings broken")
+    monkeypatch.setattr(xbmc, "addons", {"pvr.iptvsimple": {"name": "IPTV Simple", "enabled": True,
+                                                            "type": "xbmc.pvrclient"}})
+    del xbmcgui.textviews[:]
+    run("?action=diagnostics")
+    text = xbmcgui.textviews[-1][1]
+    assert "pvr.iptvsimple: Failed to load playlist" in text and "unrelated" not in text
+    assert "/x/channels.m3u" in text and "instance-settings-2.xml:[/B] {'ERROR'" in text
+    assert "PVR attivi / enabled:[/B] pvr.iptvsimple" in text

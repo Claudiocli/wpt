@@ -102,6 +102,7 @@ STRINGS = {
     30048: ("Choose countries", "Scegli i Paesi"),
     30049: ("Choose genre lists", "Scegli le liste per genere"),
     30051: ("TV section updated", "Sezione TV aggiornata"),
+    30052: ("Diagnostics", "Diagnostica"),
     # settings
     30100: ("General", "Generale"),
     30101: ("Playback", "Riproduzione"),

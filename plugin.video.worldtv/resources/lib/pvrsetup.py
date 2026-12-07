@@ -86,3 +86,32 @@ def enabled_pvr_clients(xbmc):
 def set_enabled(xbmc, addon_id, enabled):
     reply = _jsonrpc(xbmc, "Addons.SetAddonEnabled", {"addonid": addon_id, "enabled": enabled})
     return reply.get("result") == "OK"
+
+
+def read_instance_settings(pvr_data_dir):
+    """{file name: {setting id: value}} for IPTV Simple's configuration files."""
+    import xml.etree.ElementTree as ET
+    result = {}
+    names = sorted(glob.glob(os.path.join(pvr_data_dir, "instance-settings-*.xml")))
+    names += [p for p in [os.path.join(pvr_data_dir, "settings.xml")] if os.path.isfile(p)]
+    for path in names:
+        try:
+            root = ET.parse(path).getroot()
+            result[os.path.basename(path)] = dict((e.get("id"), e.text or "") for e in root.iter("setting"))
+        except Exception as exc:  # a broken file is exactly what we want to see
+            result[os.path.basename(path)] = {"ERROR": str(exc)}
+    return result
+
+
+def log_problems(log_path, limit=12, tail_bytes=400 * 1024):
+    """Last error/warning lines of kodi.log about PVR, IPTV Simple or World TV."""
+    try:
+        with open(log_path, "rb") as handle:
+            handle.seek(0, os.SEEK_END)
+            handle.seek(max(0, handle.tell() - tail_bytes))
+            lines = handle.read().decode("utf-8", errors="replace").splitlines()
+    except (IOError, OSError):
+        return []
+    wanted = ("pvr", "iptvsimple", "worldtv", "epg")
+    found = [l for l in lines if ("ERROR" in l or "WARNING" in l) and any(w in l.lower() for w in wanted)]
+    return [l[-220:] for l in found[-limit:]]
