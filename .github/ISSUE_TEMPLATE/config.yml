@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "📖 Installation guide / Guida all'installazione"
+    url: https://github.com/Claudiocli/wpt/blob/claude/kodi-world-tv-plugin-qbx91s/README.it.md
+    about: "Read this first: installation, TV section, FAQ / Leggi prima questo"
+  - name: "📡 Broken stream at the source / Flusso rotto alla fonte (iptv-org)"
+    url: https://github.com/iptv-org/iptv/issues/new/choose
+    about: "Streams come from iptv-org: a dead link can also be reported there / I link vengono da iptv-org: un link morto si può segnalare anche lì"

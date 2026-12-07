@@ -1,0 +1,38 @@
+name: "🗓️ TV guide (EPG) / Guida TV"
+description: "A channel has no guide or a wrong guide / Un canale non ha la guida o è sbagliata"
+title: "[Guide] "
+labels: ["epg"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The guide is built every night from Italian listing sites (see README, "Own TV guide"). Local channels are usually not covered by any site.
+        La guida viene creata ogni notte da siti di guide italiani. Le TV locali di solito non sono coperte da nessun sito.
+  - type: input
+    id: channel
+    attributes:
+      label: "Channel name and number / Nome e numero del canale"
+      placeholder: "e.g. 20 Mediaset 20"
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: "Problem / Problema"
+      options:
+        - "No guide at all / Nessuna guida"
+        - "Wrong programmes / Programmi sbagliati"
+        - "Wrong times (time shift) / Orari sfasati"
+        - "Guide stops after a few hours or days / La guida finisce dopo poco"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "A website that has this channel's guide (optional) / Un sito con la guida di questo canale (facoltativo)"
+  - type: input
+    id: versions
+    attributes:
+      label: "World TV and Kodi versions / Versioni World TV e Kodi"
+    validations:
+      required: true
