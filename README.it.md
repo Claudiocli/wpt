@@ -127,8 +127,8 @@ python3 -m pytest -q
 
 `.github/workflows/epg.yml` crea ogni notte una guida TV sui server di GitHub (gratis, nessun server tuo) con lo strumento open source [iptv-org/epg](https://github.com/iptv-org/epg):
 
-1. `tools/gen_epg_channels.py` prende tutti i canali della lista italiana di iptv-org che un sito di guide italiano conosce (RaiPlay, Mediaset Infinity, SuperGuidaTV, Sky Guida TV; una fonte per canale);
-2. lo strumento scarica 3 giorni di programmi;
+1. `tools/gen_epg_channels.py` prende tutti i canali della lista italiana di iptv-org che un sito di guide conosce (RaiPlay, Mediaset Infinity, Sky Guida TV, guida.tv, SuperGuidaTV, tv.blue.ch, ...; l'ordine è in `SITES`);
+2. lo strumento scarica 3 giorni di programmi; i canali rimasti senza vengono riprovati col sito successivo (fino a 3 giri), perché i siti di guide ogni tanto si rompono;
 3. `tools/check_guide.py` scarta una guida vuota o rotta (resta online quella precedente);
 4. la guida viene pubblicata nel **branch `epg`** (un solo commit, sostituito ogni notte): `https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/epg/guide.xml.gz`.
 

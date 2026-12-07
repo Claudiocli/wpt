@@ -38,16 +38,22 @@ jobs:
         working-directory: epg-tool
         run: npm ci --no-audit --no-fund
 
-      - name: Choose the channels
-        run: python3 tools/gen_epg_channels.py --out build/it.channels.xml
-
+      # Up to 3 passes: a channel whose site gave no programmes is tried
+      # again with the next site that knows it (sites break now and then).
       - name: Download the guide
-        working-directory: epg-tool
-        run: >
-          npm run grab ---
-          --channels="$GITHUB_WORKSPACE/build/it.channels.xml"
-          --output="$GITHUB_WORKSPACE/build/guide.xml"
-          --days=3 --maxConnections=3 --timeout=30000
+        run: |
+          mkdir -p build
+          tried=""; guides=""
+          for n in 1 2 3; do
+            python3 tools/gen_epg_channels.py --out "build/ch$n.xml" \
+              ${guides:+--have $guides} ${tried:+--tried $tried} || break
+            (cd epg-tool && npm run grab --- \
+              --channels="$GITHUB_WORKSPACE/build/ch$n.xml" \
+              --output="$GITHUB_WORKSPACE/build/guide$n.xml" \
+              --days=3 --maxConnections=3 --timeout=30000) || echo "pass $n failed"
+            tried="$tried build/ch$n.xml"; guides="$guides build/guide$n.xml"
+          done
+          python3 tools/merge_guides.py --out build/guide.xml $guides
 
       - name: Check the guide
         run: python3 tools/check_guide.py build/guide.xml
@@ -58,7 +64,7 @@ jobs:
         run: |
           mkdir publish
           gzip -9 -c build/guide.xml > publish/guide.xml.gz
-          cp build/it.channels.xml publish/channels.xml
+          cp build/ch*.xml publish/
           printf 'World TV TV guide, rebuilt every night by .github/workflows/epg.yml on the main code branch.\nGenerated %s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" > publish/README.md
           cd publish
           git init -q -b epg

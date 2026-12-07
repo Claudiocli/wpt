@@ -95,8 +95,8 @@ A background service regenerates the files every 12 hours (configurable). In the
 
 `.github/workflows/epg.yml` builds a TV guide every night on GitHub's servers (free, no server of yours) with the open-source [iptv-org/epg](https://github.com/iptv-org/epg) tool:
 
-1. `tools/gen_epg_channels.py` takes every channel of the iptv-org Italian playlist that an Italian listings site knows (RaiPlay, Mediaset Infinity, SuperGuidaTV, Sky Guida TV; one source per channel);
-2. the tool downloads 3 days of programmes;
+1. `tools/gen_epg_channels.py` takes every channel of the iptv-org Italian playlist that a listings site knows (RaiPlay, Mediaset Infinity, Sky Guida TV, guida.tv, SuperGuidaTV, tv.blue.ch, ...; `SITES` sets the order);
+2. the tool downloads 3 days of programmes; channels that got nothing are tried again with the next site (up to 3 passes), because listings sites break now and then;
 3. `tools/check_guide.py` refuses an empty or broken guide (the previous one stays online);
 4. the guide is published on the **`epg` branch** (a single commit, replaced every night): `https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/epg/guide.xml.gz`.
 
