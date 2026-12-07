@@ -157,6 +157,12 @@
                     </constraints>
                     <control type="slider" format="integer"><popup>false</popup></control>
                 </setting>
+                <setting id="tv_autosetup" type="action" label="30040" help="">
+                    <level>0</level>
+                    <data>RunPlugin(plugin://plugin.video.worldtv/?action=tv_setup)</data>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="button" format="action"><close>true</close></control>
+                </setting>
                 <setting id="tv_export" type="action" label="30126" help="">
                     <level>0</level>
                     <data>RunPlugin(plugin://plugin.video.worldtv/?action=tv_export)</data>

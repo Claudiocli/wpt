@@ -50,13 +50,19 @@ ZIP singolo, senza repository: `python3 tools/build_zip.py` crea `dist/plugin.vi
 
 ## Sezione TV di Kodi (canali + guida TV)
 
-Kodi mostra nella sezione **TV** solo i canali di un "client PVR". World TV prepara i file per **IPTV Simple Client**, l'add-on ufficiale di Kodi:
+Kodi mostra nella sezione **TV** solo i canali di un "client PVR". World TV configura **automaticamente** **IPTV Simple Client**, l'add-on ufficiale di Kodi per la TV in diretta:
 
-1. Apri **World TV → TV in diretta**: l'add-on crea `channels.m3u` e `guide.xml`, propone di installare IPTV Simple Client e mostra le istruzioni.
-2. In **IPTV Simple Client → Configura**:
-   - *Generale*: Posizione = **Percorso locale**, playlist M3U = `special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u`
-   - *EPG*: Posizione = **Percorso locale**, XMLTV = `special://profile/addon_data/plugin.video.worldtv/tv/guide.xml`
-3. Riavvia Kodi: canali in **TV → Canali**, guida in **TV → Guida**.
+1. Apri **World TV → TV in diretta (sezione TV di Kodi)** (oppure *Impostazioni → TV in diretta → Configura automaticamente la sezione TV*).
+2. Rispondi alle conferme. L'add-on:
+   - crea `channels.m3u` e `guide.xml`;
+   - installa IPTV Simple Client se manca;
+   - propone di disattivare gli altri client PVR, così vedi solo i canali di World TV;
+   - sostituisce la configurazione di IPTV Simple con una che legge i file di World TV (la vecchia viene salvata in `userdata/addon_data/pvr.iptvsimple.backup-<data>`) e lo riavvia.
+3. Canali in **TV → Canali**, guida in **TV → Guida**.
+
+Se vedi ancora canali vecchi: *Impostazioni → PVR e TV in diretta → Generale → Cancella dati* (Kodi non permette agli add-on di farlo).
+
+Configurazione manuale, se serve: in **IPTV Simple Client → Configura** imposta *Generale*: Posizione = **Percorso locale**, playlist M3U = `special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u`; *EPG*: Posizione = **Percorso locale**, XMLTV = `special://profile/addon_data/plugin.video.worldtv/tv/guide.xml`.
 
 Un servizio in background rigenera i file ogni 12 ore (configurabile). Nelle impostazioni (**TV in diretta**) scegli:
 - **Paesi**: codici separati da spazi, es. `IT SM VA CH`; i preferiti vengono aggiunti in cima.
@@ -79,6 +85,7 @@ plugin.video.worldtv/
         ├── catalog.py        sorgente iptv-org, filtri, ricerca (Python puro)
         ├── storage.py        preferiti / recenti   (Python puro)
         ├── livetv.py         export M3U + guida XMLTV per la sezione TV (Python puro)
+        ├── pvrsetup.py       configurazione automatica di IPTV Simple Client
         ├── service.py        servizio che aggiorna lista e guida in background
         └── plugin.py         router e interfaccia Kodi
 tests/                        pytest + finti moduli Kodi (tests/kodi_stubs)

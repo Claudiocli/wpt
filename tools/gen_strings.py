@@ -81,6 +81,21 @@ STRINGS = {
             "I canali che sembrano a pagamento o per adulti sono nascosti di default (Impostazioni > Generale)."),
     30038: ("I agree", "Accetto"),
     30039: ("Exit", "Esci"),
+    30040: ("Set up the TV section automatically", "Configura automaticamente la sezione TV"),
+    30041: ("These PVR clients are active and add other channels to the TV section:[CR]{names}[CR][CR]"
+            "Disable them, so that only World TV channels are shown?",
+            "Questi client PVR sono attivi e aggiungono altri canali alla sezione TV:[CR]{names}[CR][CR]"
+            "Disattivarli, per vedere solo i canali di World TV?"),
+    30042: ("IPTV Simple Client will now be set up to show the World TV channels and guide. "
+            "Its current configuration will be replaced (a backup copy is kept). Continue?",
+            "Ora IPTV Simple Client verrà configurato per mostrare i canali e la guida di World TV. "
+            "La configurazione attuale verrà sostituita (ne viene salvata una copia). Continuare?"),
+    30043: ("Done! Channels are in TV > Channels and the guide in TV > Guide (the guide may take a minute)."
+            "[CR][CR]Still seeing old channels? Settings > PVR & Live TV > General > Clear data.",
+            "Fatto! I canali sono in TV > Canali e la guida in TV > Guida (la guida può richiedere un minuto)."
+            "[CR][CR]Vedi ancora canali vecchi? Impostazioni > PVR e TV in diretta > Generale > Cancella dati."),
+    30044: ("Automatic setup not completed: follow the manual steps.",
+            "Configurazione automatica non completata: segui i passaggi manuali."),
     # settings
     30100: ("General", "Generale"),
     30101: ("Playback", "Riproduzione"),

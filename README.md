@@ -60,13 +60,19 @@ Single ZIP without the repository: `python3 tools/build_zip.py` creates `dist/pl
 
 ## Kodi TV section (channels + TV guide)
 
-Kodi only shows channels from a "PVR client" in its **TV** section. World TV prepares the files for **IPTV Simple Client**, Kodi's official add-on for live TV:
+Kodi only shows channels from a "PVR client" in its **TV** section. World TV sets up **IPTV Simple Client**, Kodi's official add-on for live TV, **automatically**:
 
-1. Open **World TV → Live TV**: the add-on creates `channels.m3u` and `guide.xml`, offers to install IPTV Simple Client and shows the instructions.
-2. In **IPTV Simple Client → Configure**:
-   - *General*: Location = **Local path**, M3U playlist = `special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u`
-   - *EPG*: Location = **Local path**, XMLTV = `special://profile/addon_data/plugin.video.worldtv/tv/guide.xml`
-3. Restart Kodi: channels in **TV → Channels**, guide in **TV → Guide**.
+1. Open **World TV → Live TV (Kodi TV section)** (or *Settings → Live TV → Set up the TV section automatically*).
+2. Answer the confirmations. The add-on:
+   - creates `channels.m3u` and `guide.xml`;
+   - installs IPTV Simple Client if it is missing;
+   - offers to disable the other PVR clients, so only World TV channels are shown;
+   - replaces IPTV Simple's configuration with one that reads World TV's files (a backup copy of the old configuration is kept in `userdata/addon_data/pvr.iptvsimple.backup-<date>`), then restarts it.
+3. Channels are in **TV → Channels**, the guide in **TV → Guide**.
+
+If old channels are still listed: *Settings → PVR & Live TV → General → Clear data* (Kodi does not let add-ons do this).
+
+Manual set-up, if needed: in **IPTV Simple Client → Configure**, set *General*: Location = **Local path**, M3U playlist = `special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u`; *EPG*: Location = **Local path**, XMLTV = `special://profile/addon_data/plugin.video.worldtv/tv/guide.xml`.
 
 A background service regenerates the files every 12 hours (configurable). In the settings (**Live TV**) you choose:
 - **Countries**: codes separated by spaces, e.g. `IT SM VA CH`; favourites are added at the top.
@@ -100,6 +106,7 @@ plugin.video.worldtv/
         ├── catalog.py        iptv-org source, filters, search        (pure Python)
         ├── storage.py        favourites / recently watched           (pure Python)
         ├── livetv.py         M3U + XMLTV export for the TV section   (pure Python)
+        ├── pvrsetup.py       automatic IPTV Simple Client set-up
         ├── service.py        refreshes the TV files in the background
         └── plugin.py         router and Kodi user interface
 repository.worldtv/           Kodi "repository" add-on

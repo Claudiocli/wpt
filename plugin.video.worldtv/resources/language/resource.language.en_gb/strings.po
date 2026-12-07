@@ -154,6 +154,26 @@ msgctxt "#30039"
 msgid "Exit"
 msgstr ""
 
+msgctxt "#30040"
+msgid "Set up the TV section automatically"
+msgstr ""
+
+msgctxt "#30041"
+msgid "These PVR clients are active and add other channels to the TV section:[CR]{names}[CR][CR]Disable them, so that only World TV channels are shown?"
+msgstr ""
+
+msgctxt "#30042"
+msgid "IPTV Simple Client will now be set up to show the World TV channels and guide. Its current configuration will be replaced (a backup copy is kept). Continue?"
+msgstr ""
+
+msgctxt "#30043"
+msgid "Done! Channels are in TV > Channels and the guide in TV > Guide (the guide may take a minute).[CR][CR]Still seeing old channels? Settings > PVR & Live TV > General > Clear data."
+msgstr ""
+
+msgctxt "#30044"
+msgid "Automatic setup not completed: follow the manual steps."
+msgstr ""
+
 msgctxt "#30100"
 msgid "General"
 msgstr ""

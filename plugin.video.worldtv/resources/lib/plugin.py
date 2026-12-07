@@ -17,7 +17,7 @@ import xbmcvfs
 
 from .catalog import (IptvOrg, channels_in_group, filter_channels, flag_url,
                       group_names, search_channels)
-from . import livetv
+from . import livetv, pvrsetup
 from .fetcher import Fetcher, FetchError
 from .m3u import Channel, encode_headers, parse_m3u
 from .storage import ChannelList
@@ -452,22 +452,74 @@ class Plugin(object):
             return None
         return self.tv_export(silent=True)
 
+    @property
+    def pvr_data_dir(self):
+        """userdata/addon_data/pvr.iptvsimple (next to our own profile folder)."""
+        return os.path.join(os.path.dirname(self.profile.rstrip("/\\")), pvrsetup.PVR_ID)
+
     def tv_setup(self):
-        """Menu entry: create the files, then guide the user through IPTV Simple."""
+        """Menu entry: create the files and set up IPTV Simple Client automatically."""
         self.addon.setSetting("tv_enabled", "true")
         self.tv_export()
+        name = self.addon.getAddonInfo("name")
         dialog = xbmcgui.Dialog()
-        if not xbmc.getCondVisibility("System.HasAddon(pvr.iptvsimple)"):
-            if dialog.yesno(self.addon.getAddonInfo("name"), self.tr(30031)):
-                xbmc.executebuiltin("InstallAddon(pvr.iptvsimple)", True)
+        try:
+            done = self.pvr_autosetup(dialog)
+        except Exception as exc:  # never leave the user without instructions
+            log("Automatic TV setup failed: %s" % exc, xbmc.LOGERROR)
+            done = False
+        if done:
+            dialog.ok(name, self.tr(30043))
+        else:
+            self.notify(self.tr(30044), xbmcgui.NOTIFICATION_WARNING, 5000)
+            base = "special://profile/addon_data/%s/tv/" % self.addon.getAddonInfo("id")
+            dialog.textviewer(self.tr(30033), self.tr(30034).format(
+                m3u=base + "channels.m3u", epg=base + "guide.xml",
+                hours=self.setting_int("tv_refresh_hours", 12)))
+        if self.handle >= 0:
+            xbmcplugin.endOfDirectory(self.handle, succeeded=False)
+
+    def pvr_autosetup(self, dialog):
+        """Returns True when IPTV Simple Client has been configured."""
+        name = self.addon.getAddonInfo("name")
+        has_pvr = "System.HasAddon(%s)" % pvrsetup.PVR_ID
+
+        # 1. install IPTV Simple Client
+        if not xbmc.getCondVisibility(has_pvr):
+            if not dialog.yesno(name, self.tr(30031)):
+                return False
+            xbmc.executebuiltin("InstallAddon(%s)" % pvrsetup.PVR_ID, True)
+            if not xbmc.getCondVisibility(has_pvr):
+                return False
+
+        # 2. other PVR clients would add their own (old) channels
+        others = [(i, n) for i, n in pvrsetup.enabled_pvr_clients(xbmc) if i != pvrsetup.PVR_ID]
+        if others and dialog.yesno(name, self.tr(30041).format(
+                names="[CR]".join("- " + n for _, n in others))):
+            for addon_id, addon_name in others:
+                log("Disabling PVR client %s" % addon_id)
+                pvrsetup.set_enabled(xbmc, addon_id, False)
+
+        # 3. replace IPTV Simple's configuration (a backup copy is kept)
+        if not dialog.yesno(name, self.tr(30042)):
+            return False
         base = "special://profile/addon_data/%s/tv/" % self.addon.getAddonInfo("id")
-        dialog.textviewer(self.tr(30033), self.tr(30034).format(
-            m3u=base + "channels.m3u", epg=base + "guide.xml",
-            hours=self.setting_int("tv_refresh_hours", 12)))
-        if xbmc.getCondVisibility("System.HasAddon(pvr.iptvsimple)") and dialog.yesno(
-                self.addon.getAddonInfo("name"), self.tr(30032)):
-            xbmc.executebuiltin("Addon.OpenSettings(pvr.iptvsimple)")
-        xbmcplugin.endOfDirectory(self.handle, succeeded=False)
+        m3u, epg = base + "channels.m3u", base + "guide.xml"
+        if kodi_version() >= 20:
+            pvrsetup.set_enabled(xbmc, pvrsetup.PVR_ID, False)
+            xbmc.sleep(1000)
+            backup = pvrsetup.write_instance_settings(
+                self.pvr_data_dir, pvrsetup.build_instance_settings(name, m3u, epg))
+            log("IPTV Simple configured, backup: %s" % backup)
+        else:  # Kodi 19: plain add-on settings
+            pvr = xbmcaddon.Addon(pvrsetup.PVR_ID)
+            for key, value in pvrsetup.pvr_settings(m3u, epg):
+                pvr.setSetting(key, value)
+            pvrsetup.set_enabled(xbmc, pvrsetup.PVR_ID, False)
+            xbmc.sleep(1000)
+
+        # 4. start it again: it loads the new channel list and guide
+        return pvrsetup.set_enabled(xbmc, pvrsetup.PVR_ID, True)
 
     # -- router -------------------------------------------------------------------------
     def _accept_disclaimer(self):

@@ -86,7 +86,7 @@ def test_export_without_guide(tmp_path):
     assert "<tv>" in (tmp_path / "guide.xml").read_text(encoding="utf-8")
 
 
-def test_tv_setup_flow(monkeypatch):
+def _tv_setup_env(monkeypatch):
     from resources.lib.fetcher import Fetcher
 
     def fake_bytes(self, url):
@@ -94,20 +94,84 @@ def test_tv_setup_flow(monkeypatch):
             return gzip.compress(GUIDE.encode("utf-8"))
         raise IOError("404")
     monkeypatch.setattr(Fetcher, "_download_bytes", fake_bytes)
-    monkeypatch.setitem(xbmc.cond_visibility, "System.HasAddon(pvr.iptvsimple)", False)
+    monkeypatch.setattr(xbmc, "addons", {})
+    monkeypatch.setattr(xbmc, "cond_visibility", dict(xbmc.cond_visibility))
     xbmcaddon.settings.update(tv_countries="IT", tv_epg_urls="https://epg.example/it.xml.gz")
-    xbmcgui.yesno_answers[:] = [True]
     del xbmcgui.textviews[:]
+    del xbmcgui.oks[:]
+    return os.path.join(os.path.dirname(xbmcaddon.info["profile"]), "pvr.iptvsimple")
+
+
+def test_tv_setup_installs_and_configures_iptvsimple(monkeypatch):
+    pvr_dir = _tv_setup_env(monkeypatch)
+    xbmcgui.yesno_answers[:] = [True, True]  # install IPTV Simple, replace its configuration
 
     run("?action=tv_setup")
     assert xbmcaddon.settings["tv_enabled"] is True
     assert "InstallAddon(pvr.iptvsimple)" in xbmc.builtins
-    heading, text = xbmcgui.textviews[-1]
-    assert "special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u" in text
+    assert xbmc.addons["pvr.iptvsimple"]["enabled"] is True
+    assert xbmcgui.oks and not xbmcgui.textviews
+    with open(os.path.join(pvr_dir, "instance-settings-1.xml"), encoding="utf-8") as handle:
+        conf = handle.read()
+    assert '<setting id="m3uPath">special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u</setting>' in conf
+    assert '<setting id="epgPathType">0</setting>' in conf
+
     tv_dir = os.path.join(xbmcaddon.info["profile"], "tv")
     assert len(parse_m3u(open(os.path.join(tv_dir, "channels.m3u"), encoding="utf-8").read())) == 5
     assert "Rai.1.it" in open(os.path.join(tv_dir, "guide.xml"), encoding="utf-8").read()
     assert any(n[0] == "#30030 5 2" for n in xbmcgui.notifications)
+
+
+def test_tv_setup_disables_other_clients_and_backs_up(monkeypatch):
+    pvr_dir = _tv_setup_env(monkeypatch)
+    xbmc.addons.update({
+        "pvr.iptvsimple": {"name": "IPTV Simple Client", "enabled": True, "type": "xbmc.pvrclient"},
+        "pvr.other": {"name": "Old PVR", "enabled": True, "type": "xbmc.pvrclient"},
+        "plugin.video.x": {"name": "X", "enabled": True, "type": "xbmc.python.pluginsource"},
+    })
+    xbmc.cond_visibility["System.HasAddon(pvr.iptvsimple)"] = True
+    os.makedirs(pvr_dir)
+    for n in (1, 2):
+        with open(os.path.join(pvr_dir, "instance-settings-%d.xml" % n), "w") as handle:
+            handle.write("<settings>old %d</settings>" % n)
+    xbmcgui.yesno_answers[:] = [True, True]  # disable others, replace configuration
+
+    run("?action=tv_setup")
+    assert xbmc.addons["pvr.other"]["enabled"] is False
+    assert xbmc.addons["plugin.video.x"]["enabled"] is True
+    assert xbmc.addons["pvr.iptvsimple"]["enabled"] is True
+    assert sorted(os.listdir(pvr_dir)) == ["instance-settings-1.xml"]
+    backups = [d for d in os.listdir(os.path.dirname(pvr_dir)) if d.startswith("pvr.iptvsimple.backup-")]
+    assert len(backups) == 1
+    assert sorted(os.listdir(os.path.join(os.path.dirname(pvr_dir), backups[0]))) == [
+        "instance-settings-1.xml", "instance-settings-2.xml"]
+
+
+def test_tv_setup_declined_shows_manual_steps(monkeypatch):
+    pvr_dir = _tv_setup_env(monkeypatch)
+    xbmcgui.yesno_answers[:] = [False]  # do not install IPTV Simple
+    run("?action=tv_setup")
+    assert not os.path.exists(pvr_dir)
+    assert "special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u" in xbmcgui.textviews[-1][1]
+
+
+def test_tv_setup_kodi19_uses_addon_settings(monkeypatch):
+    _tv_setup_env(monkeypatch)
+    monkeypatch.setitem(xbmc.info_labels, "System.BuildVersion", "19.5")
+    xbmc.addons["pvr.iptvsimple"] = {"name": "IPTV Simple Client", "enabled": True, "type": "xbmc.pvrclient"}
+    xbmc.cond_visibility["System.HasAddon(pvr.iptvsimple)"] = True
+    xbmcgui.yesno_answers[:] = [True]
+    run("?action=tv_setup")
+    assert xbmcaddon.settings["m3uPath"].endswith("/tv/channels.m3u")
+    assert xbmcaddon.settings["epgPathType"] == "0"
+
+
+def test_instance_settings_escaping():
+    from resources.lib import pvrsetup
+    xml = pvrsetup.build_instance_settings("TV & co", "/a<b>/c.m3u", "/g.xml")
+    assert "TV &amp; co" in xml and "/a&lt;b&gt;/c.m3u" in xml
+    import xml.etree.ElementTree as ET
+    ET.fromstring(xml)
 
 
 def test_auto_refresh_respects_settings_and_age(monkeypatch):

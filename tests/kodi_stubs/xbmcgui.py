@@ -3,6 +3,7 @@ INPUT_ALPHANUM = 0
 notifications = []
 yesno_answers = []
 textviews = []
+oks = []
 input_answers = []
 
 
@@ -58,6 +59,10 @@ class Dialog(object):
 
     def yesno(self, heading, message, *args, **kwargs):
         return yesno_answers.pop(0) if yesno_answers else False
+
+    def ok(self, heading, message):
+        oks.append(message)
+        return True
 
     def textviewer(self, heading, text, usemono=False):
         textviews.append((heading, text))
