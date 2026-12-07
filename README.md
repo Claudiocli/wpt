@@ -1,122 +1,135 @@
-# World TV — add-on Kodi per la TV di tutto il mondo
+# World TV — a Kodi add-on for TV from all over the world
 
-Add-on video per Kodi (19 Matrix → 21 Omega e successivi), scritto in Python 3, per guardare i canali TV **gratuiti e pubblicamente disponibili** di tutto il mondo.
+🇮🇹 [Versione italiana](README.it.md)
 
-Le liste predefinite arrivano dal progetto open source [iptv-org](https://github.com/iptv-org/iptv); in più puoi aggiungere **le tue playlist M3U** (URL o file locali). L'add-on non ospita alcuno stream.
+A video add-on for Kodi (19 Matrix → 21 Omega and later), written in Python 3, for watching **free, publicly available** TV channels from all over the world.
 
-## Funzioni
+The default channel lists come from the open-source [iptv-org](https://github.com/iptv-org/iptv) project, and you can add **your own M3U playlists** (URLs or local files). The add-on does not host any stream.
 
-| Menu | Cosa fa |
+## Features
+
+| Menu | What it does |
 |---|---|
-| **Paesi** | ~200 Paesi con bandiera; i Paesi con molti canali sono divisi per categoria |
-| **Categorie** | News, Sport, Film, Bambini, Musica, ... |
-| **Lingue** | solo le lingue parlate davvero in qualche Paese |
-| **Preferiti** | menu contestuale "Aggiungi ai preferiti", riordinabili (sposta su/giù) |
-| **Visti di recente** | ultimi 50 canali avviati |
-| **Cerca** | cerca in tutti i canali iptv-org e nelle tue playlist, con cronologia delle ricerche |
-| **Le mie playlist** | fino a 3 playlist M3U personali (http/https, file locale o `special://`) |
-| **TV in diretta** | prepara lista canali e guida TV per la sezione **TV** di Kodi (vedi sotto) |
+| **Countries** | ~200 countries with flags; countries with many channels are split by category |
+| **Categories** | News, Sports, Movies, Kids, Music, ... |
+| **Languages** | only languages actually spoken in some country |
+| **Favourites** | "Add to favourites" context menu, reorderable (move up/down) |
+| **Recently watched** | the last 50 channels played |
+| **Search** | searches all iptv-org channels and your playlists, with search history |
+| **My playlists** | up to 3 personal M3U playlists (http/https, local file or `special://`) |
+| **Live TV** | creates a channel list and TV guide for Kodi's **TV** section (see below) |
 
-Inoltre:
-- **Cache su disco** (durata configurabile). Se la rete cade, usa l'ultima copia salvata; se iptv-org non è raggiungibile, usa le liste di riserva incluse (`resources/data`).
-- **Header HTTP**: legge `#EXTVLCOPT:http-user-agent/http-referrer`, `#KODIPROP` e la sintassi Kodi `url|User-Agent=...`.
-- **InputStream Adaptive** per HLS (`.m3u8`) e DASH (`.mpd`), se installato (si può disattivare).
-- **Filtri**: nascondi i canali geo-bloccati o non disponibili 24/7.
-- Interfaccia in **italiano** e **inglese**.
+Also:
+- **On-disk cache** (configurable duration). If the network is down, the last saved copy is used; if iptv-org is unreachable, the bundled fallback lists are used (`resources/data`).
+- **HTTP headers**: understands `#EXTVLCOPT:http-user-agent/http-referrer`, `#KODIPROP` and Kodi's `url|User-Agent=...` syntax.
+- **InputStream Adaptive** for HLS (`.m3u8`) and DASH (`.mpd`) when installed (can be turned off).
+- **Filters**: hide geo-blocked channels or channels not available 24/7.
+- User interface in **English** and **Italian**.
 
-## Installazione (dal repository, con aggiornamenti automatici)
+## Installation (from the repository, with automatic updates)
 
-World TV ha un suo repository Kodi, ospitato in questo repository GitHub (cartella `repo/`): niente server.
+World TV has its own Kodi repository, hosted in this GitHub repository (`repo/` folder): no server needed.
 
-1. In Kodi abilita **Impostazioni → Sistema → Add-on → Sorgenti sconosciute**.
-2. Scarica **una volta sola** il repository:
+1. In Kodi, enable **Settings → System → Add-ons → Unknown sources**.
+2. Download the repository **once**:
    `https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/claude/kodi-world-tv-plugin-qbx91s/repo/repository.worldtv-1.0.1.zip`
-   (su Fire TV con l'app *Downloader*) e installalo da **Add-on → Installa da file zip**.
-3. **Add-on → Installa da repository → World TV Repository → Add-on video → World TV → Installa**.
+   and install it from **Add-ons → Install from zip file**.
+3. **Add-ons → Install from repository → World TV Repository → Video add-ons → World TV → Install**.
+4. Recommended: **Install from repository → Kodi Add-on repository → VideoPlayer InputStream → InputStream Adaptive**.
 
-Da qui in poi Kodi installa da solo le nuove versioni.
+From then on, Kodi installs new versions automatically.
 
-### Pubblicare un aggiornamento
+### On an Amazon Fire TV Stick
 
-1. Aumenta `version` in `plugin.video.worldtv/addon.xml` (es. 0.2.0 → 0.2.1) e aggiorna `<news>`.
-2. `python3 tools/build_repo.py` (ricrea `repo/`; il test `tests/test_repo.py` ricorda di farlo).
-3. Commit e push. Kodi controlla il repository all'avvio e periodicamente.
+1. Install **Downloader** (by AFTVnews) from the Appstore.
+2. **Fire TV Settings → My Fire TV → Developer options → Install unknown apps → Downloader: ON**
+   (no "Developer options"? Go to **My Fire TV → About** and click the device name 7 times).
+3. Shorten the repository link above (for example with tinyurl.com) and open it in Downloader. When asked to install, answer **No**: it is a Kodi file, not an Android app.
+4. In Kodi: **Install from zip file → Download → `repository.worldtv-1.0.1.zip`**, then continue from step 3 above.
+   If Kodi cannot see the Download folder: **Fire TV Settings → Applications → Manage installed applications → Kodi → Permissions → Files and media: Allow**.
 
-Il repository punta al branch `claude/kodi-world-tv-plugin-qbx91s`: se sposti il codice su un altro branch, cambia gli indirizzi in `repository.worldtv/addon.xml`, alza la sua versione e ricostruisci.
+### Publishing an update
 
-ZIP singolo, senza repository: `python3 tools/build_zip.py` crea `dist/plugin.video.worldtv-<versione>.zip`.
+1. Raise `version` in `plugin.video.worldtv/addon.xml` (e.g. 0.3.0 → 0.3.1) and update `<news>`.
+2. Run `python3 tools/build_repo.py` (rebuilds `repo/`; `tests/test_repo.py` fails if you forget).
+3. Commit and push. Kodi checks the repository at start-up and periodically.
 
-## Sezione TV di Kodi (canali + guida TV)
+The repository points to the `claude/kodi-world-tv-plugin-qbx91s` branch. If you move the code to another branch, change the URLs in `repository.worldtv/addon.xml`, raise its version and rebuild.
 
-Kodi mostra nella sezione **TV** solo i canali di un "client PVR". World TV prepara i file per **IPTV Simple Client**, l'add-on ufficiale di Kodi:
+Single ZIP without the repository: `python3 tools/build_zip.py` creates `dist/plugin.video.worldtv-<version>.zip`.
 
-1. Apri **World TV → TV in diretta**: l'add-on crea `channels.m3u` e `guide.xml`, propone di installare IPTV Simple Client e mostra le istruzioni.
-2. In **IPTV Simple Client → Configura**:
-   - *Generale*: Posizione = **Percorso locale**, playlist M3U = `special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u`
-   - *EPG*: Posizione = **Percorso locale**, XMLTV = `special://profile/addon_data/plugin.video.worldtv/tv/guide.xml`
-3. Riavvia Kodi: canali in **TV → Canali**, guida in **TV → Guida**.
+## Kodi TV section (channels + TV guide)
 
-Un servizio in background rigenera i file ogni 12 ore (configurabile). Nelle impostazioni (**TV in diretta**) scegli:
-- **Paesi**: codici separati da spazi, es. `IT SM VA CH`; i preferiti vengono aggiunti in cima.
-- **Indirizzi guida TV**: uno o più file XMLTV (anche `.gz`). Predefinito: guida Italia di epgshare01. I canali vengono abbinati alla guida per id o per nome ("Rai 1 HD (1080p)" → "rai1"); la guida viene ridotta ai soli canali in lista, per restare leggera.
+Kodi only shows channels from a "PVR client" in its **TV** section. World TV prepares the files for **IPTV Simple Client**, Kodi's official add-on for live TV:
 
-## Struttura
+1. Open **World TV → Live TV**: the add-on creates `channels.m3u` and `guide.xml`, offers to install IPTV Simple Client and shows the instructions.
+2. In **IPTV Simple Client → Configure**:
+   - *General*: Location = **Local path**, M3U playlist = `special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u`
+   - *EPG*: Location = **Local path**, XMLTV = `special://profile/addon_data/plugin.video.worldtv/tv/guide.xml`
+3. Restart Kodi: channels in **TV → Channels**, guide in **TV → Guide**.
+
+A background service regenerates the files every 12 hours (configurable). In the settings (**Live TV**) you choose:
+- **Countries**: codes separated by spaces, e.g. `IT SM VA CH`; favourites are added at the top.
+- **TV guide addresses**: one or more XMLTV files (`.gz` too). Default: the Italy guide from epgshare01. Channels are matched to the guide by id or by name ("Rai 1 HD (1080p)" → "rai1"), and the guide is reduced to the listed channels to stay small.
+
+## Protection and security
+
+- **Pay-TV channels hidden**: channels named after pay services (Sky, DAZN, beIN, Canal+, HBO, Eurosport, ...) are hidden by default, also in personal playlists and in the TV section: a free link to them is almost always pirated. Exception: Sky TG24, which is free in Italy. The list is `PAID_PATTERNS` in `resources/lib/catalog.py`.
+- **Adult content hidden** by default.
+- **Responsible-use notice** to accept on first start.
+- **Safe downloads**: size limits, protection against "zip bombs" and XML files with entities (attacks that exhaust memory).
+- **Verified repository**: Kodi checks the SHA-256 checksum of every ZIP before installing it.
+
+Both filters are in *Settings → General → Protection*.
+
+## Project layout
 
 ```
 plugin.video.worldtv/
-├── addon.xml                 metadati Kodi (id, versione, dipendenze)
-├── main.py                   punto d'ingresso
+├── addon.xml                 Kodi metadata (id, version, dependencies)
+├── main.py                   plugin entry point
+├── service.py                background service entry point
 └── resources/
-    ├── settings.xml          impostazioni
-    ├── language/             traduzioni (generate da tools/gen_strings.py)
-    ├── data/                 liste di riserva (Paesi, categorie, lingue)
-    ├── media/                icona e fanart
+    ├── settings.xml          settings
+    ├── language/             translations (generated by tools/gen_strings.py)
+    ├── data/                 fallback lists (countries, categories, languages)
+    ├── media/                icon and fanart
     └── lib/
-        ├── m3u.py            parser M3U            (Python puro)
-        ├── fetcher.py        download + cache      (Python puro)
-        ├── catalog.py        sorgente iptv-org, filtri, ricerca (Python puro)
-        ├── storage.py        preferiti / recenti   (Python puro)
-        ├── livetv.py         export M3U + guida XMLTV per la sezione TV (Python puro)
-        ├── service.py        servizio che aggiorna lista e guida in background
-        └── plugin.py         router e interfaccia Kodi
-tests/                        pytest + finti moduli Kodi (tests/kodi_stubs)
-repository.worldtv/            add-on "repository" per Kodi
-repo/                         repository Kodi pubblicato (generato da tools/build_repo.py)
-tools/                        build ZIP/repository, traduzioni, grafica
+        ├── m3u.py            M3U parser                              (pure Python)
+        ├── fetcher.py        download + cache, with safety limits    (pure Python)
+        ├── catalog.py        iptv-org source, filters, search        (pure Python)
+        ├── storage.py        favourites / recently watched           (pure Python)
+        ├── livetv.py         M3U + XMLTV export for the TV section   (pure Python)
+        ├── service.py        refreshes the TV files in the background
+        └── plugin.py         router and Kodi user interface
+repository.worldtv/           Kodi "repository" add-on
+repo/                         published Kodi repository (generated by tools/build_repo.py)
+tests/                        pytest + fake Kodi modules (tests/kodi_stubs)
+tools/                        build ZIP/repository, translations, artwork
 ```
 
-Tutta la logica è in moduli **senza dipendenze da Kodi**, quindi si sviluppa e si testa sul PC:
+All the logic lives in modules **with no Kodi dependency**, so you can develop and test on a PC:
 
 ```bash
 python3 -m pytest -q
 ```
 
-## Personalizzare
+## Customising
 
-- **Nome / id**: cambia `id` e `name` in `addon.xml` (e il nome della cartella, `ADDON_ID` in `tools/build_zip.py`, l'id in `resources/settings.xml`).
-- **Testi**: modifica la tabella in `tools/gen_strings.py` e lancia `python3 tools/gen_strings.py`.
-- **Grafica**: sostituisci `resources/media/icon.png` (512×512) e `fanart.jpg` (1920×1080), oppure modifica `tools/make_art.py`.
-- **Nuove sorgenti**: aggiungi una classe accanto a `IptvOrg` in `catalog.py` che restituisca liste di `Channel`.
-- **Debug**: abilita il log di debug in Kodi; i messaggi hanno il prefisso `[plugin.video.worldtv]`.
+- **Name / id**: change `id` and `name` in `addon.xml`, the folder name, the id in `resources/settings.xml` and in `RunPlugin(plugin://...)`, and `ADDONS` in `tools/build_repo.py`.
+- **Texts**: edit the table in `tools/gen_strings.py` and run `python3 tools/gen_strings.py`.
+- **Artwork**: replace `resources/media/icon.png` (512×512) and `fanart.jpg` (1920×1080), or edit `tools/make_art.py`.
+- **New sources**: add a class next to `IptvOrg` in `catalog.py` that returns lists of `Channel`.
+- **Debugging**: enable debug logging in Kodi; messages are prefixed with `[plugin.video.worldtv]`.
 
-## Idee per i prossimi passi
+## Ideas for next steps
 
-- Guida TV generata da te con GitHub Actions (iptv-org/epg), per avere più canali con la guida
-- Controllo automatico dei link non funzionanti
-- GitHub Action che ricostruisce `repo/` automaticamente a ogni push
+- Your own TV guide built by GitHub Actions (iptv-org/epg), for more channels with a guide
+- Automatic check of broken links
+- A GitHub Action that rebuilds `repo/` on every push
 
-## Protezione e sicurezza
+## Legal notice
 
-- **Canali a pagamento nascosti**: i canali con nomi di servizi a pagamento (Sky, DAZN, beIN, Canal+, HBO, Eurosport, ...) sono nascosti di default, anche nelle playlist personali e nella sezione TV: un link gratuito a questi canali è quasi sempre pirata. Eccezione: Sky TG24, gratuito in Italia. Elenco in `PAID_PATTERNS` (`resources/lib/catalog.py`).
-- **Contenuti per adulti nascosti** di default.
-- **Avviso di uso responsabile** da accettare al primo avvio.
-- **Download protetti**: limiti di dimensione, protezione da "zip bomb" e da file XML con entità (attacchi che esauriscono la memoria).
-- **Repository verificato**: Kodi controlla l'impronta SHA-256 di ogni ZIP prima di installarlo.
+The add-on only lists links published by third parties (iptv-org collects freely accessible streams). Availability depends on the broadcasters, and some channels can only be watched in certain countries. Only use personal playlists if you have the right to access that content.
 
-Le due opzioni di filtro si trovano in *Impostazioni → Generale → Protezione*.
-
-## Nota legale
-
-L'add-on elenca solo link pubblicati da terzi (iptv-org raccoglie stream liberamente accessibili). La disponibilità dipende dalle emittenti e alcuni canali possono essere visibili solo in certi Paesi. Usa playlist personali solo se hai il diritto di accedere a quei contenuti.
-
-Licenza: **GPL-2.0-or-later**, la stessa di Kodi (vedi `LICENSE`). Il software è fornito senza alcuna garanzia.
+Licence: **GPL-2.0-or-later**, the same as Kodi (see `LICENSE`). The software is provided without any warranty.
