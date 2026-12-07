@@ -1,22 +1,22 @@
-name: "💡 Idea / Suggerimento"
-description: "Suggest a feature or a new channel source / Proponi una funzione o una nuova fonte di canali"
+name: "💡 Idea"
+description: "Suggest a feature or a new channel source"
 title: "[Idea] "
 labels: ["enhancement"]
 body:
   - type: textarea
     id: idea
     attributes:
-      label: "Your idea / La tua idea"
+      label: "Your idea"
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
-      label: "Why would it help? / Perché sarebbe utile?"
+      label: "Why would it help?"
   - type: checkboxes
     id: legal
     attributes:
-      label: "Rules / Regole"
+      label: "Rules"
       options:
-        - label: "It is not about pay-TV or pirated content / Non riguarda TV a pagamento o contenuti pirata"
+        - label: "It is not about pay-TV or pirated content"
           required: true

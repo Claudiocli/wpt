@@ -1,5 +1,5 @@
-name: "📺 Channel not working / Canale non funziona"
-description: "A channel does not start, stops, or is missing / Un canale non parte, si chiude o manca"
+name: "📺 Channel not working"
+description: "A channel does not start, stops, or is missing"
 title: "[Channel] "
 labels: ["channel"]
 body:
@@ -8,59 +8,58 @@ body:
       value: |
         World TV does not host any stream: links come from [iptv-org](https://github.com/iptv-org/iptv). If a broadcaster switches off a free stream, we cannot bring it back.
         Pay-TV channels (Sky, DAZN, ...) are hidden on purpose and will not be added.
-        World TV non ospita flussi: i link vengono da iptv-org. I canali a pagamento sono nascosti di proposito.
   - type: input
     id: channel
     attributes:
-      label: "Channel name / Nome del canale"
+      label: "Channel name"
       placeholder: "e.g. TV8"
     validations:
       required: true
   - type: input
     id: country
     attributes:
-      label: "Country (and region, if local) / Paese (e regione, se locale)"
+      label: "Country (and region, if local)"
       placeholder: "e.g. Italy - Calabria"
     validations:
       required: true
   - type: dropdown
     id: problem
     attributes:
-      label: "Problem / Problema"
+      label: "Problem"
       options:
-        - "Does not start / Non parte"
-        - "Starts, then stops or closes / Parte e poi si ferma o si chiude"
-        - "Missing from the list / Manca dalla lista"
-        - "Wrong channel number or group / Numero o gruppo sbagliato"
-        - "Wrong name or logo / Nome o logo sbagliato"
-        - "Other / Altro"
+        - "Does not start"
+        - "Starts, then stops or closes"
+        - "Missing from the list"
+        - "Wrong channel number or group"
+        - "Wrong name or logo"
+        - "Other"
     validations:
       required: true
   - type: dropdown
     id: where
     attributes:
-      label: "Where / Dove"
+      label: "Where"
       options:
-        - "Kodi TV section / Sezione TV di Kodi"
-        - "World TV add-on menus / Menu dell'add-on"
-        - "Both / Entrambi"
+        - "Kodi TV section"
+        - "World TV add-on menus"
+        - "Both"
     validations:
       required: true
   - type: input
     id: versions
     attributes:
-      label: "World TV and Kodi versions, device / Versioni World TV e Kodi, dispositivo"
+      label: "World TV and Kodi versions, device"
       placeholder: "World TV 0.6.0, Kodi 21.2, Fire TV Stick 4K"
     validations:
       required: true
   - type: dropdown
     id: isa
     attributes:
-      label: "Is InputStream Adaptive installed? / InputStream Adaptive è installato?"
-      options: ["Yes / Sì", "No", "Don't know / Non so"]
+      label: "Is InputStream Adaptive installed?"
+      options: ["Yes", "No", "Don't know"]
   - type: textarea
     id: diagnostics
     attributes:
-      label: "Diagnostics (optional) / Diagnostica (facoltativa)"
-      description: "World TV → Diagnostics. Copy only the lines about this channel; remove anything personal. / Copia solo le righe su questo canale; togli dati personali."
+      label: "Diagnostics (optional)"
+      description: "World TV → Diagnostics. Copy only the lines about this channel; remove anything personal."
       render: text

@@ -1,19 +1,19 @@
-name: "🐞 Bug / Errore"
-description: "Something in the add-on does not work / Qualcosa nell'add-on non funziona"
+name: "🐞 Bug"
+description: "Something in the add-on does not work"
 title: "[Bug] "
 labels: ["bug"]
 body:
   - type: textarea
     id: what
     attributes:
-      label: "What happened? / Cosa è successo?"
-      description: "Also what you expected. A photo of the screen helps. / Anche cosa ti aspettavi. Una foto dello schermo aiuta."
+      label: "What happened?"
+      description: "Also what you expected. A photo of the screen helps."
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: "Steps to reproduce / Passi per riprodurlo"
+      label: "Steps to reproduce"
       placeholder: |
         1. Open World TV
         2. Live TV → ...
@@ -22,26 +22,26 @@ body:
   - type: dropdown
     id: area
     attributes:
-      label: "Area / Parte"
+      label: "Area"
       options:
-        - "Installation or updates / Installazione o aggiornamenti"
-        - "TV section set-up / Configurazione sezione TV"
-        - "Menus, search, favourites / Menu, ricerca, preferiti"
-        - "Personal playlists / Playlist personali"
-        - "Settings / Impostazioni"
-        - "Other / Altro"
+        - "Installation or updates"
+        - "TV section set-up"
+        - "Menus, search, favourites"
+        - "Personal playlists"
+        - "Settings"
+        - "Other"
     validations:
       required: true
   - type: input
     id: versions
     attributes:
-      label: "World TV and Kodi versions, device / Versioni World TV e Kodi, dispositivo"
+      label: "World TV and Kodi versions, device"
       placeholder: "World TV 0.6.0, Kodi 21.2, Fire TV Stick 4K"
     validations:
       required: true
   - type: textarea
     id: diagnostics
     attributes:
-      label: "Diagnostics / Diagnostica"
-      description: "World TV → Diagnostics. Remove anything personal (user names, private playlist addresses). / Togli dati personali (nomi utente, indirizzi di playlist private)."
+      label: "Diagnostics"
+      description: "World TV → Diagnostics. Remove anything personal (user names, private playlist addresses)."
       render: text
