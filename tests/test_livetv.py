@@ -1,0 +1,133 @@
+import gzip
+import os
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+from conftest import SAMPLE_M3U
+from resources.lib import livetv
+from resources.lib.catalog import IptvOrg
+from resources.lib.m3u import Channel, parse_m3u
+from test_catalog import FakeFetcher
+from test_plugin import PAGES, run  # noqa: F401  (also activates the kodi fixture)
+from test_plugin import kodi  # noqa: F401
+
+GUIDE = """<?xml version="1.0" encoding="UTF-8"?>
+<tv>
+  <channel id="Rai.1.it"><display-name>Rai 1</display-name></channel>
+  <channel id="RaiNews24.it"><display-name>Rai News 24</display-name></channel>
+  <channel id="Other.it"><display-name>Other</display-name></channel>
+  <programme start="20261207200000 +0100" stop="20261207210000 +0100" channel="Rai.1.it">
+    <title lang="it">Telegiornale &amp; meteo</title></programme>
+  <programme start="20261207200000 +0100" stop="20261207210000 +0100" channel="RaiNews24.it">
+    <title>News</title></programme>
+  <programme start="20261207200000 +0100" stop="20261207210000 +0100" channel="Other.it">
+    <title>Skip me</title></programme>
+</tv>
+"""
+
+
+def test_keys():
+    assert livetv.name_key("Rai 1 HD (1080p) [Geo-blocked]") == "rai1"
+    assert livetv.name_key("Canale 5 FHD") == "canale5"
+    assert livetv.id_key("Rai1.it@SD") == "rai1"
+    assert livetv.id_key("Rai.1.it") == "rai1"
+    assert livetv.parse_list(" it, fr;de\n") == ["it", "fr", "de"]
+
+
+def test_match_channels():
+    chans = parse_m3u(SAMPLE_M3U)
+    epg = {"Rai.1.it": ["Rai 1"], "RaiNews24.it": ["Rai News 24"]}
+    matched = livetv.match_channels(chans, epg)
+    assert matched == {chans[0].url: "Rai.1.it", chans[1].url: "RaiNews24.it"}
+
+
+def test_build_m3u_roundtrip():
+    ch = Channel('A "quoted" & ch', "http://x/1.m3u8", logo="http://l", tvg_id="A.it",
+                 headers={"Referer": "http://r/"}, props={"inputstream": "inputstream.adaptive"})
+    text = livetv.build_m3u([(ch, "Italy")], {"http://x/1.m3u8": "Epg.A"})
+    back = parse_m3u(text)[0]
+    assert back.tvg_id == "Epg.A" and back.group == "Italy" and back.name == ch.name
+    assert back.headers == {"Referer": "http://r/"} and back.props == ch.props
+    assert 'tvg-chno="1"' in text
+
+
+def test_export_with_gzip_guide(tmp_path):
+    guide = tmp_path / "guide.xml.gz"
+    guide.write_bytes(gzip.compress(GUIDE.encode("utf-8")))
+
+    class Fetcher(FakeFetcher):
+        def get_file(self, url, ttl=None):
+            return str(guide)
+
+    fetcher = Fetcher({"https://iptv-org.github.io/iptv/countries/it.m3u": SAMPLE_M3U})
+    catalog = IptvOrg(fetcher, data_dir=os.path.join(os.path.dirname(livetv.__file__), "..", "data"))
+    fav = Channel("My fav", "http://fav/1")
+    out = tmp_path / "tv"
+    res = livetv.export(catalog, fetcher, str(out), ["it", "zz"], favourites=[fav],
+                        epg_urls=["https://epg.example/it.xml.gz"], hide_geo_blocked=False)
+    assert res.channels == 6 and res.with_guide == 2 and res.programmes == 2
+    assert len(res.errors) == 1  # country "ZZ" does not exist
+
+    m3u = parse_m3u((out / "channels.m3u").read_text(encoding="utf-8"))
+    assert m3u[0].name == "My fav" and m3u[0].group == "Favourites"
+    assert m3u[1].tvg_id == "Rai.1.it" and m3u[1].group == "Italy"
+
+    xml = (out / "guide.xml").read_text(encoding="utf-8")
+    assert "Skip me" not in xml and "Other.it" not in xml
+    assert "Telegiornale &amp; meteo" in xml
+    assert livetv.last_export_time(str(out)) > 0
+
+
+def test_export_without_guide(tmp_path):
+    fetcher = FakeFetcher({"https://iptv-org.github.io/iptv/countries/it.m3u": SAMPLE_M3U})
+    res = livetv.export(IptvOrg(fetcher), fetcher, str(tmp_path), ["IT"], hide_geo_blocked=True)
+    assert res.channels == 4 and res.with_guide == 0
+    assert "<tv>" in (tmp_path / "guide.xml").read_text(encoding="utf-8")
+
+
+def test_tv_setup_flow(monkeypatch):
+    from resources.lib.fetcher import Fetcher
+
+    def fake_bytes(self, url):
+        if url.endswith(".xml.gz"):
+            return gzip.compress(GUIDE.encode("utf-8"))
+        raise IOError("404")
+    monkeypatch.setattr(Fetcher, "_download_bytes", fake_bytes)
+    monkeypatch.setitem(xbmc.cond_visibility, "System.HasAddon(pvr.iptvsimple)", False)
+    xbmcaddon.settings.update(tv_countries="IT", tv_epg_urls="https://epg.example/it.xml.gz")
+    xbmcgui.yesno_answers[:] = [True]
+    del xbmcgui.textviews[:]
+
+    run("?action=tv_setup")
+    assert xbmcaddon.settings["tv_enabled"] is True
+    assert "InstallAddon(pvr.iptvsimple)" in xbmc.builtins
+    heading, text = xbmcgui.textviews[-1]
+    assert "special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u" in text
+    tv_dir = os.path.join(xbmcaddon.info["profile"], "tv")
+    assert len(parse_m3u(open(os.path.join(tv_dir, "channels.m3u"), encoding="utf-8").read())) == 5
+    assert "Rai.1.it" in open(os.path.join(tv_dir, "guide.xml"), encoding="utf-8").read()
+    assert any(n[0] == "#30030 5 2" for n in xbmcgui.notifications)
+
+
+def test_auto_refresh_respects_settings_and_age(monkeypatch):
+    from resources.lib.plugin import Plugin
+    calls = []
+    monkeypatch.setattr(Plugin, "tv_export", lambda self, silent=False: calls.append(silent))
+    p = Plugin(["plugin://plugin.video.worldtv/", "-1", ""])
+    xbmcaddon.settings["tv_enabled"] = False
+    p.tv_auto_refresh()
+    xbmcaddon.settings.update(tv_enabled=True, tv_refresh_hours=12)
+    p.tv_auto_refresh()
+    assert calls == [True]
+    os.makedirs(p.tv_dir)
+    with open(os.path.join(p.tv_dir, "last_export"), "w") as handle:
+        import time
+        handle.write(str(int(time.time())))
+    p.tv_auto_refresh()
+    assert calls == [True]
+
+
+def test_service_starts_and_stops():
+    from resources.lib import service
+    service.run()  # stub Monitor aborts immediately

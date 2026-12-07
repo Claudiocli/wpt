@@ -4,6 +4,7 @@
 import json
 import os
 import sys
+import time
 from urllib.parse import parse_qsl, urlencode
 
 import xbmc
@@ -14,6 +15,7 @@ import xbmcvfs
 
 from .catalog import (IptvOrg, channels_in_group, filter_channels, flag_url,
                       group_names, search_channels)
+from . import livetv
 from .fetcher import Fetcher, FetchError
 from .m3u import Channel, encode_headers, parse_m3u
 from .storage import ChannelList
@@ -164,6 +166,7 @@ class Plugin(object):
             (30006, "recent", None),
             (30004, "search", None),
             (30005, "custom", None),
+            (30028, "tv_setup", None),
         ]
         items = [self.folder(self.tr(label), self.url_for(action)) for label, action, _ in menu]
         items.append((self.url_for("settings"), self._settings_item(), False))
@@ -404,6 +407,63 @@ class Plugin(object):
     def settings(self):
         self.addon.openSettings()
 
+    # -- live TV (Kodi "TV" section through IPTV Simple Client) ------------------------
+    @property
+    def tv_dir(self):
+        return os.path.join(self.profile, "tv")
+
+    def tv_export(self, silent=False):
+        progress = None
+        if not silent:
+            progress = xbmcgui.DialogProgressBG()
+            progress.create(self.addon.getAddonInfo("name"), self.tr(30029))
+        try:
+            result = livetv.export(
+                self.catalog, self.fetcher, self.tv_dir,
+                countries=livetv.parse_list(self.setting_str("tv_countries", "IT")),
+                favourites=self.favourites.load() if self.setting_bool("tv_favourites", True) else [],
+                favourites_group=self.tr(30003),
+                epg_urls=livetv.parse_list(self.setting_str("tv_epg_urls")),
+                hide_not_247=self.setting_bool("hide_not_247"),
+                hide_geo_blocked=self.setting_bool("hide_geo_blocked"),
+                progress=(lambda pct, msg: progress.update(pct, message=msg)) if progress else None,
+            )
+        finally:
+            if progress:
+                progress.close()
+        log("Live TV export: %r" % result)
+        if not silent:
+            if result.errors:
+                self.notify(self.tr(30035), xbmcgui.NOTIFICATION_WARNING, 5000)
+            self.notify(self.tr(30030) % (result.channels, result.with_guide), time_ms=5000)
+        return result
+
+    def tv_auto_refresh(self):
+        """Called periodically by the background service."""
+        if not self.setting_bool("tv_enabled"):
+            return None
+        max_age = max(1, self.setting_int("tv_refresh_hours", 12)) * 3600
+        if livetv.last_export_time(self.tv_dir) + max_age > time.time():
+            return None
+        return self.tv_export(silent=True)
+
+    def tv_setup(self):
+        """Menu entry: create the files, then guide the user through IPTV Simple."""
+        self.addon.setSetting("tv_enabled", "true")
+        self.tv_export()
+        dialog = xbmcgui.Dialog()
+        if not xbmc.getCondVisibility("System.HasAddon(pvr.iptvsimple)"):
+            if dialog.yesno(self.addon.getAddonInfo("name"), self.tr(30031)):
+                xbmc.executebuiltin("InstallAddon(pvr.iptvsimple)", True)
+        base = "special://profile/addon_data/%s/tv/" % self.addon.getAddonInfo("id")
+        dialog.textviewer(self.tr(30033), self.tr(30034).format(
+            m3u=base + "channels.m3u", epg=base + "guide.xml",
+            hours=self.setting_int("tv_refresh_hours", 12)))
+        if xbmc.getCondVisibility("System.HasAddon(pvr.iptvsimple)") and dialog.yesno(
+                self.addon.getAddonInfo("name"), self.tr(30032)):
+            xbmc.executebuiltin("Addon.OpenSettings(pvr.iptvsimple)")
+        xbmcplugin.endOfDirectory(self.handle, succeeded=False)
+
     # -- router -------------------------------------------------------------------------
     def run(self):
         action = self.params.get("action", "root")
@@ -428,6 +488,8 @@ class Plugin(object):
             "play": self.play,
             "clear_cache": self.clear_cache,
             "settings": self.settings,
+            "tv_setup": self.tv_setup,
+            "tv_export": self.tv_export,
         }
         handler = routes.get(action)
         if handler is None:

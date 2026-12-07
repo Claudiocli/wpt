@@ -35,6 +35,37 @@ STRINGS = {
             "Nessuna playlist configurata. Aggiungine una nelle impostazioni."),
     30024: ("New search", "Nuova ricerca"),
     30027: ("Loading the full channel list...", "Caricamento della lista completa dei canali..."),
+    30028: ("Live TV (Kodi TV section)", "TV in diretta (sezione TV di Kodi)"),
+    30029: ("Updating channel list and TV guide...", "Aggiornamento lista canali e guida TV..."),
+    30030: ("%d channels, %d with TV guide", "%d canali, %d con guida TV"),
+    30031: ("IPTV Simple Client is needed to show the channels in the TV section. Install it now?",
+            "Per vedere i canali nella sezione TV serve IPTV Simple Client. Installarlo ora?"),
+    30032: ("Open the IPTV Simple Client settings now?", "Aprire ora le impostazioni di IPTV Simple Client?"),
+    30033: ("How to set up the TV section", "Come configurare la sezione TV"),
+    30034: ("The channel list and the TV guide are ready.[CR][CR]"
+            "[B]Set up IPTV Simple Client once:[/B][CR]"
+            "1. Add-ons > My add-ons > PVR clients > IPTV Simple Client > Configure "
+            "(on Kodi 21: add or edit a configuration).[CR]"
+            "2. General: Location = Local path, M3U playlist path =[CR]   [B]{m3u}[/B][CR]"
+            "3. EPG: Location = Local path, XMLTV path =[CR]   [B]{epg}[/B][CR]"
+            "   (you can type the path or browse to it)[CR]"
+            "4. Press OK and restart Kodi.[CR][CR]"
+            "Channels: TV > Channels. Guide: TV > Guide.[CR]"
+            "World TV updates both files by itself every {hours} hours. "
+            "Countries and guide sources can be changed in the add-on settings (Live TV).",
+            "La lista canali e la guida TV sono pronte.[CR][CR]"
+            "[B]Configura IPTV Simple Client una volta sola:[/B][CR]"
+            "1. Add-on > I miei add-on > Client PVR > IPTV Simple Client > Configura "
+            "(su Kodi 21: aggiungi o modifica una configurazione).[CR]"
+            "2. Generale: Posizione = Percorso locale, Percorso playlist M3U =[CR]   [B]{m3u}[/B][CR]"
+            "3. EPG: Posizione = Percorso locale, Percorso XMLTV =[CR]   [B]{epg}[/B][CR]"
+            "   (puoi scrivere il percorso o cercarlo con Sfoglia)[CR]"
+            "4. Premi OK e riavvia Kodi.[CR][CR]"
+            "Canali: TV > Canali. Guida: TV > Guida.[CR]"
+            "World TV aggiorna da solo i due file ogni {hours} ore. "
+            "Paesi e fonti della guida si cambiano nelle impostazioni dell'add-on (TV in diretta)."),
+    30035: ("Some sources could not be downloaded (see the Kodi log)",
+            "Alcune fonti non sono state scaricate (vedi il log di Kodi)"),
     # settings
     30100: ("General", "Generale"),
     30101: ("Playback", "Riproduzione"),
@@ -56,6 +87,14 @@ STRINGS = {
     30116: ("Playlist 2 - URL or file", "Playlist 2 - URL o file"),
     30117: ("Playlist 3 - name", "Playlist 3 - nome"),
     30118: ("Playlist 3 - URL or file", "Playlist 3 - URL o file"),
+    30120: ("Live TV", "TV in diretta"),
+    30121: ("Update channel list and guide automatically", "Aggiorna automaticamente lista canali e guida"),
+    30122: ("Countries (codes, e.g. IT FR DE)", "Paesi (codici, es. IT FR DE)"),
+    30123: ("Include favourites", "Includi i preferiti"),
+    30124: ("TV guide (XMLTV) addresses, separated by spaces", "Indirizzi guida TV (XMLTV), separati da spazi"),
+    30125: ("Update every (hours)", "Aggiorna ogni (ore)"),
+    30126: ("Update now", "Aggiorna ora"),
+    30127: ("Open IPTV Simple Client settings", "Apri impostazioni di IPTV Simple Client"),
 }
 
 HEADER = '''# Kodi Media Center language file

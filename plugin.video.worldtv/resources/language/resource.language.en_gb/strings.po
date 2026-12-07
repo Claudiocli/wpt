@@ -106,6 +106,38 @@ msgctxt "#30027"
 msgid "Loading the full channel list..."
 msgstr ""
 
+msgctxt "#30028"
+msgid "Live TV (Kodi TV section)"
+msgstr ""
+
+msgctxt "#30029"
+msgid "Updating channel list and TV guide..."
+msgstr ""
+
+msgctxt "#30030"
+msgid "%d channels, %d with TV guide"
+msgstr ""
+
+msgctxt "#30031"
+msgid "IPTV Simple Client is needed to show the channels in the TV section. Install it now?"
+msgstr ""
+
+msgctxt "#30032"
+msgid "Open the IPTV Simple Client settings now?"
+msgstr ""
+
+msgctxt "#30033"
+msgid "How to set up the TV section"
+msgstr ""
+
+msgctxt "#30034"
+msgid "The channel list and the TV guide are ready.[CR][CR][B]Set up IPTV Simple Client once:[/B][CR]1. Add-ons > My add-ons > PVR clients > IPTV Simple Client > Configure (on Kodi 21: add or edit a configuration).[CR]2. General: Location = Local path, M3U playlist path =[CR]   [B]{m3u}[/B][CR]3. EPG: Location = Local path, XMLTV path =[CR]   [B]{epg}[/B][CR]   (you can type the path or browse to it)[CR]4. Press OK and restart Kodi.[CR][CR]Channels: TV > Channels. Guide: TV > Guide.[CR]World TV updates both files by itself every {hours} hours. Countries and guide sources can be changed in the add-on settings (Live TV)."
+msgstr ""
+
+msgctxt "#30035"
+msgid "Some sources could not be downloaded (see the Kodi log)"
+msgstr ""
+
 msgctxt "#30100"
 msgid "General"
 msgstr ""
@@ -180,5 +212,37 @@ msgstr ""
 
 msgctxt "#30118"
 msgid "Playlist 3 - URL or file"
+msgstr ""
+
+msgctxt "#30120"
+msgid "Live TV"
+msgstr ""
+
+msgctxt "#30121"
+msgid "Update channel list and guide automatically"
+msgstr ""
+
+msgctxt "#30122"
+msgid "Countries (codes, e.g. IT FR DE)"
+msgstr ""
+
+msgctxt "#30123"
+msgid "Include favourites"
+msgstr ""
+
+msgctxt "#30124"
+msgid "TV guide (XMLTV) addresses, separated by spaces"
+msgstr ""
+
+msgctxt "#30125"
+msgid "Update every (hours)"
+msgstr ""
+
+msgctxt "#30126"
+msgid "Update now"
+msgstr ""
+
+msgctxt "#30127"
+msgid "Open IPTV Simple Client settings"
 msgstr ""
 

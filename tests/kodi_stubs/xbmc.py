@@ -20,3 +20,11 @@ def getCondVisibility(cond):
 
 def executebuiltin(cmd, wait=False):
     builtins.append(cmd)
+
+
+class Monitor(object):
+    def abortRequested(self):
+        return True
+
+    def waitForAbort(self, timeout=0):
+        return True

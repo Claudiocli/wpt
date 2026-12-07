@@ -50,13 +50,13 @@ class Fetcher(object):
             return 0
         removed = 0
         for name in os.listdir(self.cache_dir):
-            if name.endswith(".cache") or name.endswith(".tmp"):
+            if name.endswith((".cache", ".bin", ".tmp")):
                 os.remove(os.path.join(self.cache_dir, name))
                 removed += 1
         return removed
 
     # -- download ------------------------------------------------------------
-    def _download(self, url):
+    def _download_bytes(self, url):
         request = Request(url, headers={
             "User-Agent": self.user_agent,
             "Accept-Encoding": "gzip",
@@ -71,9 +71,41 @@ class Fetcher(object):
             close = getattr(response, "close", None)
             if close:
                 close()
-        if encoding.lower() == "gzip" or data[:2] == b"\x1f\x8b":
+        if encoding.lower() == "gzip":
+            data = gzip.decompress(data)
+        return data
+
+    def _download(self, url):
+        data = self._download_bytes(url)
+        if data[:2] == b"\x1f\x8b":
             data = gzip.decompress(data)
         return data.decode("utf-8", errors="replace")
+
+    def get_file(self, url, ttl=None):
+        """Download ``url`` to the cache and return the local path (raw bytes,
+        e.g. a .xml.gz guide). Local paths are returned as they are."""
+        if not url.lower().startswith(("http://", "https://")):
+            path = url[7:] if url.startswith("file://") else url
+            if not os.path.isfile(path):
+                raise FetchError("File not found: %s" % path)
+            return path
+        ttl = self.ttl if ttl is None else ttl
+        path = self._cache_path(url)[:-len(".cache")] + ".bin"
+        has_cache = os.path.isfile(path)
+        if has_cache and ttl > 0 and time.time() - os.path.getmtime(path) < ttl:
+            return path
+        try:
+            data = self._download_bytes(url)
+        except Exception as exc:
+            if has_cache:
+                return path
+            raise FetchError("Cannot download %s: %s" % (url, exc))
+        if not os.path.isdir(self.cache_dir):
+            os.makedirs(self.cache_dir)
+        with open(path + ".tmp", "wb") as handle:
+            handle.write(data)
+        os.replace(path + ".tmp", path)
+        return path
 
     def get_text(self, url, ttl=None):
         """Return the content of ``url`` (http(s) URL or local file path)."""

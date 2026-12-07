@@ -1,6 +1,8 @@
 NOTIFICATION_INFO, NOTIFICATION_WARNING, NOTIFICATION_ERROR = "info", "warning", "error"
 INPUT_ALPHANUM = 0
 notifications = []
+yesno_answers = []
+textviews = []
 input_answers = []
 
 
@@ -52,6 +54,13 @@ class Dialog(object):
 
     def input(self, heading, defaultt="", type=INPUT_ALPHANUM, option=0, autoclose=0):
         return input_answers.pop(0) if input_answers else ""
+
+
+    def yesno(self, heading, message, *args, **kwargs):
+        return yesno_answers.pop(0) if yesno_answers else False
+
+    def textviewer(self, heading, text, usemono=False):
+        textviews.append((heading, text))
 
 
 class DialogProgressBG(object):

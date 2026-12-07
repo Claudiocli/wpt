@@ -106,6 +106,38 @@ msgctxt "#30027"
 msgid "Loading the full channel list..."
 msgstr "Caricamento della lista completa dei canali..."
 
+msgctxt "#30028"
+msgid "Live TV (Kodi TV section)"
+msgstr "TV in diretta (sezione TV di Kodi)"
+
+msgctxt "#30029"
+msgid "Updating channel list and TV guide..."
+msgstr "Aggiornamento lista canali e guida TV..."
+
+msgctxt "#30030"
+msgid "%d channels, %d with TV guide"
+msgstr "%d canali, %d con guida TV"
+
+msgctxt "#30031"
+msgid "IPTV Simple Client is needed to show the channels in the TV section. Install it now?"
+msgstr "Per vedere i canali nella sezione TV serve IPTV Simple Client. Installarlo ora?"
+
+msgctxt "#30032"
+msgid "Open the IPTV Simple Client settings now?"
+msgstr "Aprire ora le impostazioni di IPTV Simple Client?"
+
+msgctxt "#30033"
+msgid "How to set up the TV section"
+msgstr "Come configurare la sezione TV"
+
+msgctxt "#30034"
+msgid "The channel list and the TV guide are ready.[CR][CR][B]Set up IPTV Simple Client once:[/B][CR]1. Add-ons > My add-ons > PVR clients > IPTV Simple Client > Configure (on Kodi 21: add or edit a configuration).[CR]2. General: Location = Local path, M3U playlist path =[CR]   [B]{m3u}[/B][CR]3. EPG: Location = Local path, XMLTV path =[CR]   [B]{epg}[/B][CR]   (you can type the path or browse to it)[CR]4. Press OK and restart Kodi.[CR][CR]Channels: TV > Channels. Guide: TV > Guide.[CR]World TV updates both files by itself every {hours} hours. Countries and guide sources can be changed in the add-on settings (Live TV)."
+msgstr "La lista canali e la guida TV sono pronte.[CR][CR][B]Configura IPTV Simple Client una volta sola:[/B][CR]1. Add-on > I miei add-on > Client PVR > IPTV Simple Client > Configura (su Kodi 21: aggiungi o modifica una configurazione).[CR]2. Generale: Posizione = Percorso locale, Percorso playlist M3U =[CR]   [B]{m3u}[/B][CR]3. EPG: Posizione = Percorso locale, Percorso XMLTV =[CR]   [B]{epg}[/B][CR]   (puoi scrivere il percorso o cercarlo con Sfoglia)[CR]4. Premi OK e riavvia Kodi.[CR][CR]Canali: TV > Canali. Guida: TV > Guida.[CR]World TV aggiorna da solo i due file ogni {hours} ore. Paesi e fonti della guida si cambiano nelle impostazioni dell'add-on (TV in diretta)."
+
+msgctxt "#30035"
+msgid "Some sources could not be downloaded (see the Kodi log)"
+msgstr "Alcune fonti non sono state scaricate (vedi il log di Kodi)"
+
 msgctxt "#30100"
 msgid "General"
 msgstr "Generale"
@@ -181,4 +213,36 @@ msgstr "Playlist 3 - nome"
 msgctxt "#30118"
 msgid "Playlist 3 - URL or file"
 msgstr "Playlist 3 - URL o file"
+
+msgctxt "#30120"
+msgid "Live TV"
+msgstr "TV in diretta"
+
+msgctxt "#30121"
+msgid "Update channel list and guide automatically"
+msgstr "Aggiorna automaticamente lista canali e guida"
+
+msgctxt "#30122"
+msgid "Countries (codes, e.g. IT FR DE)"
+msgstr "Paesi (codici, es. IT FR DE)"
+
+msgctxt "#30123"
+msgid "Include favourites"
+msgstr "Includi i preferiti"
+
+msgctxt "#30124"
+msgid "TV guide (XMLTV) addresses, separated by spaces"
+msgstr "Indirizzi guida TV (XMLTV), separati da spazi"
+
+msgctxt "#30125"
+msgid "Update every (hours)"
+msgstr "Aggiorna ogni (ore)"
+
+msgctxt "#30126"
+msgid "Update now"
+msgstr "Aggiorna ora"
+
+msgctxt "#30127"
+msgid "Open IPTV Simple Client settings"
+msgstr "Apri impostazioni di IPTV Simple Client"
 

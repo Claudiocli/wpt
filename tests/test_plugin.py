@@ -54,7 +54,7 @@ def labels():
 def test_root_menu():
     d = run()
     assert d["succeeded"] is True
-    assert labels() == ["#30000", "#30001", "#30002", "#30003", "#30006", "#30004", "#30005", "#30007"]
+    assert labels() == ["#30000", "#30001", "#30002", "#30003", "#30006", "#30004", "#30005", "#30028", "#30007"]
 
 
 def test_countries_use_bundled_fallback_with_flags():
