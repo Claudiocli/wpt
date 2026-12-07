@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.worldtv" name="World TV" version="0.5.1" provider-name="claudiocli">
+<addon id="plugin.video.worldtv" name="World TV" version="0.6.0" provider-name="claudiocli">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="inputstream.adaptive" version="19.0.0" optional="true"/>
@@ -18,7 +18,7 @@
         <platform>all</platform>
         <license>GPL-2.0-or-later</license>
         <source>https://github.com/claudiocli/wpt</source>
-        <news>v0.5.1 - Diagnostics screen[CR]v0.5.0 - Italian channel numbers (1 Rai 1 ... 5 Canale 5), regions with local channels, genre lists in the TV section[CR]v0.4.0 - Automatic set-up of the Kodi TV section (IPTV Simple Client)[CR]v0.3.0 - Protection: pay-TV and adult channels hidden, responsible-use notice, safer downloads; GPL-2.0-or-later licence[CR]v0.2.0 - Live TV: channel list and guide for the Kodi TV section (IPTV Simple Client)[CR]v0.1.0 - First release</news>
+        <news>v0.6.0 - Own TV guide (more channels), InputStream Adaptive in the TV section for steadier playback[CR]v0.5.1 - Diagnostics screen[CR]v0.5.0 - Italian channel numbers (1 Rai 1 ... 5 Canale 5), regions with local channels, genre lists in the TV section[CR]v0.4.0 - Automatic set-up of the Kodi TV section (IPTV Simple Client)[CR]v0.3.0 - Protection: pay-TV and adult channels hidden, responsible-use notice, safer downloads; GPL-2.0-or-later licence[CR]v0.2.0 - Live TV: channel list and guide for the Kodi TV section (IPTV Simple Client)[CR]v0.1.0 - First release</news>
         <assets>
             <icon>resources/media/icon.png</icon>
             <fanart>resources/media/fanart.jpg</fanart>

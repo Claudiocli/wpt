@@ -283,3 +283,17 @@ def test_category_names():
     assert category_name("Movies", "it") == "Film"
     assert category_name("movies", "en") == "Movies"
     assert category_name("Undefined", "it") is None
+
+
+def test_inputstream_adaptive_props():
+    hls = Channel("A", "https://x/live.m3u8?t=1", headers={"Referer": "https://r/"})
+    ts = Channel("B", "http://x/stream.ts")
+    own = Channel("C", "https://x/c.m3u8", props={"inputstream": "inputstream.ffmpegdirect"})
+    text = livetv.build_m3u([(1, hls, []), (2, ts, []), (3, own, [])], {}, adaptive_kodi=21)
+    chans = parse_m3u(text)
+    assert chans[0].props["inputstream"] == "inputstream.adaptive"
+    assert "inputstream.adaptive.manifest_type" not in chans[0].props          # Kodi 21+
+    assert chans[0].props["inputstream.adaptive.stream_headers"] == "Referer=https%3A%2F%2Fr%2F"
+    assert chans[1].props == {} and chans[2].props == {"inputstream": "inputstream.ffmpegdirect"}
+    assert livetv.adaptive_props(Channel("D", "https://x/d.mpd"), 20)["inputstream.adaptive.manifest_type"] == "mpd"
+    assert "KODIPROP" not in livetv.build_m3u([(1, hls, [])], {})               # disabled

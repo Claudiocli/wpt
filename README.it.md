@@ -79,7 +79,7 @@ I dati (numeri, regioni, canali locali noti, parole chiave) sono in `resources/d
 
 Un servizio in background rigenera i file ogni 12 ore (configurabile). Nelle impostazioni (**TV in diretta**) scegli:
 - **Paesi**: codici separati da spazi, es. `IT SM VA CH`; i preferiti vengono aggiunti in cima.
-- **Indirizzi guida TV**: uno o più file XMLTV (anche `.gz`). Predefinito: guida Italia di epgshare01. I canali vengono abbinati alla guida per id o per nome ("Rai 1 HD (1080p)" → "rai1"); la guida viene ridotta ai soli canali in lista, per restare leggera.
+- **Indirizzi guida TV**: uno o più file XMLTV (anche `.gz`). Predefinito: la guida propria di World TV (vedi sotto), poi la guida Italia di epgshare01. I canali vengono abbinati alla guida per id o per nome ("Rai 1 HD (1080p)" → "rai1"); la guida viene ridotta ai soli canali in lista, per restare leggera.
 
 ## Struttura
 
@@ -123,9 +123,21 @@ python3 -m pytest -q
 - **Nuove sorgenti**: aggiungi una classe accanto a `IptvOrg` in `catalog.py` che restituisca liste di `Channel`.
 - **Debug**: abilita il log di debug in Kodi; i messaggi hanno il prefisso `[plugin.video.worldtv]`.
 
+## Guida TV propria (GitHub Actions)
+
+`.github/workflows/epg.yml` crea ogni notte una guida TV sui server di GitHub (gratis, nessun server tuo) con lo strumento open source [iptv-org/epg](https://github.com/iptv-org/epg):
+
+1. `tools/gen_epg_channels.py` prende tutti i canali della lista italiana di iptv-org che un sito di guide italiano conosce (RaiPlay, Mediaset Infinity, SuperGuidaTV, Sky Guida TV; una fonte per canale);
+2. lo strumento scarica 3 giorni di programmi;
+3. `tools/check_guide.py` scarta una guida vuota o rotta (resta online quella precedente);
+4. la guida viene pubblicata nel **branch `epg`** (un solo commit, sostituito ogni notte): `https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/epg/guide.xml.gz`.
+
+Gli id della guida sono gli stessi dei `tvg-id` delle liste, quindi i canali vengono abbinati esattamente. World TV legge prima questa guida e poi epgshare01 come riserva. Per lanciarla subito: GitHub → **Actions → TV guide → Run workflow**.
+
+Nella sezione TV i canali HLS/DASH vengono riprodotti con **InputStream Adaptive**, se installato, che regge meglio i flussi instabili rispetto al player predefinito di Kodi.
+
 ## Idee per i prossimi passi
 
-- Guida TV generata da te con GitHub Actions (iptv-org/epg), per avere più canali con la guida
 - Controllo automatico dei link non funzionanti
 - GitHub Action che ricostruisce `repo/` automaticamente a ogni push
 

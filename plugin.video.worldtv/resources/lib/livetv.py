@@ -26,6 +26,7 @@ from xml.sax.saxutils import quoteattr
 from .catalog import filter_channels
 
 from .keys import display_name, id_key, name_key  # noqa: F401  (re-exported)
+from .m3u import encode_headers
 from .localtv import CountryTV, category_name, channel_key, dedupe, numbered
 
 
@@ -134,8 +135,34 @@ def write_filtered_epg(sources, wanted_ids, out_path):
 
 # -- M3U writing -------------------------------------------------------------------
 
-def build_m3u(rows, epg_ids, epg_url=""):
+def adaptive_props(channel, kodi_major):
+    """KODIPROP lines that make Kodi play HLS/DASH with InputStream Adaptive.
+
+    Its live HLS handling is more robust than ffmpeg's, which sometimes stops
+    the player on a live stream.
+    """
+    if any(key.startswith("inputstream") for key in channel.props):
+        return {}  # the playlist already decides
+    path = channel.url.lower().split("?")[0]
+    if ".m3u8" in path:
+        manifest = "hls"
+    elif path.endswith(".mpd"):
+        manifest = "mpd"
+    else:
+        return {}
+    props = {"inputstream": "inputstream.adaptive"}
+    if kodi_major < 21:
+        props["inputstream.adaptive.manifest_type"] = manifest
+    if channel.headers:
+        headers = encode_headers(channel.headers)
+        props["inputstream.adaptive.manifest_headers"] = headers
+        props["inputstream.adaptive.stream_headers"] = headers
+    return props
+
+
+def build_m3u(rows, epg_ids, epg_url="", adaptive_kodi=None):
     """rows: list of (number, Channel, [groups]). epg_ids: {url: epg id}.
+    adaptive_kodi: Kodi major version to use InputStream Adaptive, or None.
 
     IPTV Simple Client reads several groups separated by ';' and uses
     tvg-chno as the channel number.
@@ -155,7 +182,10 @@ def build_m3u(rows, epg_ids, epg_url=""):
         ]
         attr_text = " ".join("%s=%s" % (k, quoteattr(v)) for k, v in attrs if v)
         lines.append("#EXTINF:-1 %s,%s" % (attr_text, name))
-        for key, value in channel.props.items():
+        props = dict(channel.props)
+        if adaptive_kodi:
+            props.update(adaptive_props(channel, adaptive_kodi))
+        for key, value in props.items():
             lines.append("#KODIPROP:%s=%s" % (key, value))
         lines.append(channel.kodi_url())
     return "\n".join(lines) + "\n"
@@ -209,7 +239,8 @@ class _Lineup(object):
 
 def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_group="Favourites",
            epg_urls=(), filters=None, progress=None, data_dir=None, region=None,
-           other_regions=False, genres=(), genre_languages=(), language="en", numbering=True):
+           other_regions=False, genres=(), genre_languages=(), language="en", numbering=True,
+           adaptive_kodi=None):
     """Create ``channels.m3u`` and ``guide.xml`` in ``out_dir``.
 
     countries: country codes; each becomes a group, its channels are also put
@@ -303,7 +334,7 @@ def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_gro
         _write_text(guide_path, '<?xml version="1.0" encoding="UTF-8"?>\n<tv></tv>\n')
     result.with_guide = len(epg_ids)
 
-    _write_text(os.path.join(out_dir, "channels.m3u"), build_m3u(rows, epg_ids))
+    _write_text(os.path.join(out_dir, "channels.m3u"), build_m3u(rows, epg_ids, adaptive_kodi=adaptive_kodi))
     _write_text(os.path.join(out_dir, "last_export"), str(int(time.time())))
     report(100, "")
     return result

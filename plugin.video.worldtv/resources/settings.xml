@@ -189,7 +189,7 @@
                 </setting>
                 <setting id="tv_epg_urls" type="string" label="30124" help="">
                     <level>0</level>
-                    <default>https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz</default>
+                    <default>https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/epg/guide.xml.gz https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz</default>
                     <constraints><allowempty>true</allowempty></constraints>
                     <control type="edit" format="string"><heading>30124</heading></control>
                 </setting>

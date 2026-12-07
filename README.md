@@ -89,7 +89,20 @@ The data (numbers, regions, known local channels, keywords) is in `resources/dat
 
 A background service regenerates the files every 12 hours (configurable). In the settings (**Live TV**) you choose:
 - **Countries**: codes separated by spaces, e.g. `IT SM VA CH`; favourites are added at the top.
-- **TV guide addresses**: one or more XMLTV files (`.gz` too). Default: the Italy guide from epgshare01. Channels are matched to the guide by id or by name ("Rai 1 HD (1080p)" → "rai1"), and the guide is reduced to the listed channels to stay small.
+- **TV guide addresses**: one or more XMLTV files (`.gz` too). Default: World TV's own guide (see below), then the Italy guide from epgshare01. Channels are matched to the guide by id or by name ("Rai 1 HD (1080p)" → "rai1"), and the guide is reduced to the listed channels to stay small.
+
+## Own TV guide (GitHub Actions)
+
+`.github/workflows/epg.yml` builds a TV guide every night on GitHub's servers (free, no server of yours) with the open-source [iptv-org/epg](https://github.com/iptv-org/epg) tool:
+
+1. `tools/gen_epg_channels.py` takes every channel of the iptv-org Italian playlist that an Italian listings site knows (RaiPlay, Mediaset Infinity, SuperGuidaTV, Sky Guida TV; one source per channel);
+2. the tool downloads 3 days of programmes;
+3. `tools/check_guide.py` refuses an empty or broken guide (the previous one stays online);
+4. the guide is published on the **`epg` branch** (a single commit, replaced every night): `https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/epg/guide.xml.gz`.
+
+The guide ids are the same as the playlists' `tvg-id`, so channels are matched exactly. World TV reads this guide first and epgshare01 as a fallback. To run it immediately: GitHub → **Actions → TV guide → Run workflow**.
+
+In the TV section, HLS/DASH channels are played through **InputStream Adaptive** when it is installed, which handles unstable streams better than Kodi's default player.
 
 ## Protection and security
 
@@ -146,7 +159,6 @@ python3 -m pytest -q
 
 ## Ideas for next steps
 
-- Your own TV guide built by GitHub Actions (iptv-org/epg), for more channels with a guide
 - Automatic check of broken links
 - A GitHub Action that rebuilds `repo/` on every push
 

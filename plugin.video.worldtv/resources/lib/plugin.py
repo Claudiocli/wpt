@@ -581,6 +581,8 @@ class Plugin(object):
                 genre_languages=livetv.parse_list(self.setting_str("tv_genre_languages", "ita")),
                 language=self.language,
                 numbering=self.setting_bool("tv_numbering", True),
+                adaptive_kodi=kodi_version() if self.setting_bool("use_isa", True) and xbmc.getCondVisibility(
+                    "System.HasAddon(inputstream.adaptive)") else None,
                 progress=(lambda pct, msg: progress.update(pct, message=msg)) if progress else None,
             )
         finally:

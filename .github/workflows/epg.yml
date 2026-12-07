@@ -1,0 +1,69 @@
+# Builds World TV's own TV guide every night and publishes it on the "epg"
+# branch (one commit only, replaced each time), where the add-on reads it:
+# https://raw.githubusercontent.com/<owner>/<repo>/refs/heads/epg/guide.xml.gz
+name: TV guide
+
+on:
+  schedule:
+    - cron: "23 2 * * *"   # every night at 02:23 UTC
+  workflow_dispatch:         # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: epg
+  cancel-in-progress: false
+
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout World TV
+        uses: actions/checkout@v4
+
+      - name: Checkout the iptv-org EPG tool
+        uses: actions/checkout@v4
+        with:
+          repository: iptv-org/epg
+          path: epg-tool
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the EPG tool
+        working-directory: epg-tool
+        run: npm ci --no-audit --no-fund
+
+      - name: Choose the channels
+        run: python3 tools/gen_epg_channels.py --out build/it.channels.xml
+
+      - name: Download the guide
+        working-directory: epg-tool
+        run: >
+          npm run grab ---
+          --channels="$GITHUB_WORKSPACE/build/it.channels.xml"
+          --output="$GITHUB_WORKSPACE/build/guide.xml"
+          --days=3 --maxConnections=3 --timeout=30000
+
+      - name: Check the guide
+        run: python3 tools/check_guide.py build/guide.xml
+
+      - name: Publish on the epg branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir publish
+          gzip -9 -c build/guide.xml > publish/guide.xml.gz
+          cp build/it.channels.xml publish/channels.xml
+          printf 'World TV TV guide, rebuilt every night by .github/workflows/epg.yml on the main code branch.\nGenerated %s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" > publish/README.md
+          cd publish
+          git init -q -b epg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "TV guide $(date -u +%F)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:epg
