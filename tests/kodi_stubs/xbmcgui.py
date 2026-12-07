@@ -4,6 +4,8 @@ notifications = []
 yesno_answers = []
 textviews = []
 oks = []
+select_answers = []
+selects = []
 input_answers = []
 
 
@@ -59,6 +61,14 @@ class Dialog(object):
 
     def yesno(self, heading, message, *args, **kwargs):
         return yesno_answers.pop(0) if yesno_answers else False
+
+    def select(self, heading, options, autoclose=0, preselect=-1, useDetails=False):
+        selects.append((heading, list(options), preselect))
+        return select_answers.pop(0) if select_answers else -1
+
+    def multiselect(self, heading, options, autoclose=0, preselect=None, useDetails=False):
+        selects.append((heading, list(options), preselect))
+        return select_answers.pop(0) if select_answers else None
 
     def ok(self, heading, message):
         oks.append(message)

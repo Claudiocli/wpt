@@ -174,6 +174,30 @@ msgctxt "#30044"
 msgid "Automatic setup not completed: follow the manual steps."
 msgstr "Configurazione automatica non completata: segui i passaggi manuali."
 
+msgctxt "#30045"
+msgid "Choose your region (local channels)"
+msgstr "Scegli la tua regione (canali locali)"
+
+msgctxt "#30046"
+msgid "None"
+msgstr "Nessuna"
+
+msgctxt "#30047"
+msgid "Regions"
+msgstr "Regioni"
+
+msgctxt "#30048"
+msgid "Choose countries"
+msgstr "Scegli i Paesi"
+
+msgctxt "#30049"
+msgid "Choose genre lists"
+msgstr "Scegli le liste per genere"
+
+msgctxt "#30051"
+msgid "TV section updated"
+msgstr "Sezione TV aggiornata"
+
 msgctxt "#30100"
 msgid "General"
 msgstr "Generale"
@@ -293,4 +317,24 @@ msgstr "Nascondi i contenuti per adulti (consigliato)"
 msgctxt "#30130"
 msgid "Protection"
 msgstr "Protezione"
+
+msgctxt "#30131"
+msgid "Region code (e.g. IT-78)"
+msgstr "Codice regione (es. IT-78)"
+
+msgctxt "#30132"
+msgid "Show local channels of other regions"
+msgstr "Mostra i canali locali delle altre regioni"
+
+msgctxt "#30133"
+msgid "Genre lists (category codes)"
+msgstr "Liste per genere (codici categoria)"
+
+msgctxt "#30134"
+msgid "Languages of the genre lists (codes, e.g. ita eng)"
+msgstr "Lingue delle liste per genere (codici, es. ita eng)"
+
+msgctxt "#30135"
+msgid "Italian channel numbering (1 Rai 1, 5 Canale 5...)"
+msgstr "Numerazione italiana dei canali (1 Rai 1, 5 Canale 5...)"
 

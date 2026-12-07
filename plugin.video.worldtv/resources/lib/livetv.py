@@ -20,33 +20,13 @@ import io
 import os
 import re
 import time
-import unicodedata
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import quoteattr
 
 from .catalog import filter_channels
 
-_BRACKETS_RE = re.compile(r"\([^)]*\)|\[[^\]]*\]")
-_QUALITY_RE = re.compile(r"\b(?:hd|fhd|uhd|sd|4k|hevc|h265|1080p|720p|576p|480p|360p)\b")
-_COUNTRY_SUFFIX_RE = re.compile(r"\.[a-z]{2}$")
-_NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
-
-
-def name_key(text):
-    """'Rai 1 HD (1080p) [Geo-blocked]' -> 'rai1'."""
-    text = unicodedata.normalize("NFKD", text or "")
-    text = "".join(c for c in text if not unicodedata.combining(c)).lower()
-    text = _BRACKETS_RE.sub(" ", text)
-    text = text.replace("&", "and").replace("+", "plus")
-    text = _QUALITY_RE.sub(" ", text)
-    return _NON_ALNUM_RE.sub("", text)
-
-
-def id_key(tvg_id):
-    """'Rai1.it@SD' -> 'rai1', 'Rai.1.it' -> 'rai1'."""
-    tvg_id = (tvg_id or "").split("@")[0].lower()
-    tvg_id = _COUNTRY_SUFFIX_RE.sub("", tvg_id)
-    return _NON_ALNUM_RE.sub("", tvg_id)
+from .keys import display_name, id_key, name_key  # noqa: F401  (re-exported)
+from .localtv import CountryTV, category_name, channel_key, dedupe, numbered
 
 
 # -- XMLTV reading ----------------------------------------------------------------
@@ -154,22 +134,27 @@ def write_filtered_epg(sources, wanted_ids, out_path):
 
 # -- M3U writing -------------------------------------------------------------------
 
-def build_m3u(entries, epg_ids, epg_url=""):
-    """entries: list of (Channel, group). epg_ids: {url: epg id}."""
+def build_m3u(rows, epg_ids, epg_url=""):
+    """rows: list of (number, Channel, [groups]). epg_ids: {url: epg id}.
+
+    IPTV Simple Client reads several groups separated by ';' and uses
+    tvg-chno as the channel number.
+    """
     header = "#EXTM3U"
     if epg_url:
         header += ' url-tvg=%s' % quoteattr(epg_url)
     lines = [header]
-    for number, (channel, group) in enumerate(entries, 1):
+    for number, channel, groups in rows:
+        name = display_name(channel.name).replace("\n", " ")
         attrs = [
             ("tvg-id", epg_ids.get(channel.url, channel.tvg_id)),
-            ("tvg-name", channel.name),
+            ("tvg-name", name),
             ("tvg-logo", channel.logo),
             ("tvg-chno", str(number)),
-            ("group-title", group),
+            ("group-title", ";".join(g.replace(";", ",") for g in groups)),
         ]
         attr_text = " ".join("%s=%s" % (k, quoteattr(v)) for k, v in attrs if v)
-        lines.append("#EXTINF:-1 %s,%s" % (attr_text, channel.name.replace("\n", " ")))
+        lines.append("#EXTINF:-1 %s,%s" % (attr_text, name))
         for key, value in channel.props.items():
             lines.append("#KODIPROP:%s=%s" % (key, value))
         lines.append(channel.kodi_url())
@@ -202,49 +187,110 @@ class ExportResult(object):
             self.channels, self.with_guide, self.programmes, self.errors)
 
 
+class _Lineup(object):
+    """Ordered channels, each with the list of groups it belongs to."""
+
+    def __init__(self):
+        self.channels = []
+        self.groups = {}
+        self._keys = {}
+
+    def add(self, channel, group):
+        key = channel_key(channel)
+        if key in self._keys:  # same channel from another list: just add the group
+            channel = self._keys[key]
+        else:
+            self._keys[key] = channel
+            self.channels.append(channel)
+            self.groups[channel.url] = []
+        if group and group not in self.groups[channel.url]:
+            self.groups[channel.url].append(group)
+
+
 def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_group="Favourites",
-           epg_urls=(), filters=None, progress=None):
+           epg_urls=(), filters=None, progress=None, data_dir=None, region=None,
+           other_regions=False, genres=(), genre_languages=(), language="en", numbering=True):
     """Create ``channels.m3u`` and ``guide.xml`` in ``out_dir``.
 
-    countries: list of country codes; favourites: list of Channel.
+    countries: country codes; each becomes a group, its channels are also put
+        in one group per category ("Film", "Religione"...).
+    region: e.g. "IT-78"; its local channels get their own group and the local
+        numbers, local channels of other regions are dropped unless other_regions.
+    genres / genre_languages: extra lists per category from all countries,
+        limited to the given languages (e.g. ["documentary"], ["ita"]).
+    numbering: Italian DTT numbers (1 Rai 1 ... 5 Canale 5) when data exists.
     progress: optional callable(percent, message).
     """
     def report(percent, message):
         if progress:
             progress(percent, message)
 
+    filters = filters or {}
     result = ExportResult()
     if not os.path.isdir(out_dir):
         os.makedirs(out_dir)
 
     names = dict((c["code"], c["name"]) for c in catalog.countries())
-    entries, seen = [], set()
+    lineup = _Lineup()
+    number_data = None  # CountryTV used for the channel numbers
 
-    def add(channels, group):
-        for channel in filter_channels(channels, **(filters or {})):
-            if channel.url not in seen:
-                seen.add(channel.url)
-                entries.append((channel, group))
+    for favourite in filter_channels(favourites or [], **filters):
+        lineup.add(favourite, favourites_group)
 
-    if favourites:
-        add(favourites, favourites_group)
     codes = [c.upper() for c in countries]
+    steps = len(codes) + len(genres) or 1
     for index, code in enumerate(codes):
-        report(5 + 35 * index // max(len(codes), 1), names.get(code, code))
+        report(5 + 40 * index // steps, names.get(code, code))
         try:
-            add(catalog.channels("countries", code), names.get(code, code))
+            channels = dedupe(filter_channels(catalog.channels("countries", code), **filters))
         except Exception as exc:
             result.errors.append("%s: %s" % (code, exc))
-    result.channels = len(entries)
+            continue
+        tv = CountryTV.load(data_dir, code)
+        country_region = region if tv and region and region.upper().startswith(code + "-") else None
+        if tv and number_data is None:
+            number_data = tv
+        for channel in channels:
+            if tv and not tv.keep(channel, country_region, other_regions):
+                continue
+            lineup.add(channel, names.get(code, code))
+            if country_region and tv.region_of(channel) == country_region:
+                lineup.add(channel, tv.region_name(country_region))
+            for group in channel.groups:
+                lineup.add(channel, category_name(group, language))
+
+    # genre lists from all countries, in the chosen languages
+    allowed_urls = None
+    if genres and genre_languages:
+        allowed_urls = set()
+        for code in genre_languages:
+            try:
+                allowed_urls.update(c.url for c in catalog.channels("languages", code))
+            except Exception as exc:
+                result.errors.append("%s: %s" % (code, exc))
+    for index, genre in enumerate(genres):
+        report(5 + 40 * (len(codes) + index) // steps, genre)
+        try:
+            channels = filter_channels(catalog.channels("categories", genre), **filters)
+        except Exception as exc:
+            result.errors.append("%s: %s" % (genre, exc))
+            continue
+        for channel in dedupe(channels):
+            if allowed_urls is None or channel.url in allowed_urls:
+                lineup.add(channel, category_name(genre, language))
+
+    result.channels = len(lineup.channels)
+    rows = [(number, channel, lineup.groups[channel.url])
+            for number, channel in numbered(lineup.channels, number_data if numbering else None,
+                                            region if numbering else None)]
 
     # guide
     epg_ids, sources = {}, []
-    channels_only = [c for c, _ in entries]
     for index, url in enumerate(epg_urls):
-        report(45 + 35 * index // max(len(epg_urls), 1), url.rsplit("/", 1)[-1])
+        report(50 + 30 * index // max(len(epg_urls), 1), url.rsplit("/", 1)[-1])
         try:
             path = fetcher.get_file(url)
-            epg_ids = match_channels(channels_only, read_epg_channels(path), epg_ids)
+            epg_ids = match_channels(lineup.channels, read_epg_channels(path), epg_ids)
             sources.append(path)
         except Exception as exc:
             result.errors.append("%s: %s" % (url, exc))
@@ -257,7 +303,7 @@ def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_gro
         _write_text(guide_path, '<?xml version="1.0" encoding="UTF-8"?>\n<tv></tv>\n')
     result.with_guide = len(epg_ids)
 
-    _write_text(os.path.join(out_dir, "channels.m3u"), build_m3u(entries, epg_ids))
+    _write_text(os.path.join(out_dir, "channels.m3u"), build_m3u(rows, epg_ids))
     _write_text(os.path.join(out_dir, "last_export"), str(int(time.time())))
     report(100, "")
     return result

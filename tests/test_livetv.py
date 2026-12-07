@@ -45,11 +45,12 @@ def test_match_channels():
 def test_build_m3u_roundtrip():
     ch = Channel('A "quoted" & ch', "http://x/1.m3u8", logo="http://l", tvg_id="A.it",
                  headers={"Referer": "http://r/"}, props={"inputstream": "inputstream.adaptive"})
-    text = livetv.build_m3u([(ch, "Italy")], {"http://x/1.m3u8": "Epg.A"})
+    text = livetv.build_m3u([(7, ch, ["Italy", "Film"])], {"http://x/1.m3u8": "Epg.A"})
     back = parse_m3u(text)[0]
-    assert back.tvg_id == "Epg.A" and back.group == "Italy" and back.name == ch.name
+    assert back.tvg_id == "Epg.A" and back.groups == ["Italy", "Film"] and back.name == ch.name
+    assert livetv.display_name("Rai 1 (1080p) [Geo-blocked]") == "Rai 1"
     assert back.headers == {"Referer": "http://r/"} and back.props == ch.props
-    assert 'tvg-chno="1"' in text
+    assert 'tvg-chno="7"' in text
 
 
 def test_export_with_gzip_guide(tmp_path):
@@ -65,13 +66,17 @@ def test_export_with_gzip_guide(tmp_path):
     fav = Channel("My fav", "http://fav/1")
     out = tmp_path / "tv"
     res = livetv.export(catalog, fetcher, str(out), ["it", "zz"], favourites=[fav],
-                        epg_urls=["https://epg.example/it.xml.gz"])
+                        epg_urls=["https://epg.example/it.xml.gz"],
+                        data_dir=os.path.join(os.path.dirname(livetv.__file__), "..", "data"))
     assert res.channels == 6 and res.with_guide == 2 and res.programmes == 2
     assert len(res.errors) == 1  # country "ZZ" does not exist
 
-    m3u = parse_m3u((out / "channels.m3u").read_text(encoding="utf-8"))
-    assert m3u[0].name == "My fav" and m3u[0].group == "Favourites"
-    assert m3u[1].tvg_id == "Rai.1.it" and m3u[1].group == "Italy"
+    text = (out / "channels.m3u").read_text(encoding="utf-8")
+    m3u = parse_m3u(text)
+    assert m3u[0].tvg_id == "Rai.1.it" and m3u[0].groups == ["Italy", "General"]
+    assert 'tvg-chno="1"' in text.split("\n")[1]  # Rai 1 is number 1
+    fav = [c for c in m3u if c.name == "My fav"][0]
+    assert fav.groups == ["Favourites"]
 
     xml = (out / "guide.xml").read_text(encoding="utf-8")
     assert "Skip me" not in xml and "Other.it" not in xml
@@ -206,3 +211,75 @@ def test_unsafe_xml_refused(tmp_path):
     ok = tmp_path / "ok.xml"
     ok.write_text('<?xml version="1.0"?><!DOCTYPE tv SYSTEM "xmltv.dtd"><tv><channel id="a"><display-name>A</display-name></channel></tv>')
     assert livetv.read_epg_channels(str(ok)) == {"a": ["A"]}
+
+
+# -- Italian numbering, regions, genres ------------------------------------------------
+
+ITALY_M3U = "#EXTM3U\n" + "".join(
+    '#EXTINF:-1 tvg-id="%s" group-title="%s",%s\nhttp://it/%d.m3u8\n' % (tid, grp, name, i)
+    for i, (tid, grp, name) in enumerate([
+        ("Canale5.it@SD", "General", "Canale 5 [Geo-blocked]"),
+        ("Canale5.it@HD", "General", "Canale 5 HD (1080p)"),
+        ("Rai1.it@SD", "General", "Rai 1 (1080p)"),
+        ("LaCTV.it@SD", "General", "La C TV (720p)"),
+        ("Telefriuli.it@SD", "General", "Telefriuli (720p)"),
+        ("", "Religious", "Tele Sicilia Sacra (576p)"),
+        ("TV2000.it@SD", "Religious", "TV 2000 (720p)"),
+        ("DeejayTV.it@SD", "Music", "Deejay TV (1080p)"),
+    ]))
+DATA_DIR = os.path.join(os.path.dirname(livetv.__file__), "..", "data")
+
+
+def test_country_tv_regions_and_numbers():
+    from resources.lib import localtv
+    tv = localtv.CountryTV.load(DATA_DIR, "IT")
+    chans = localtv.dedupe(parse_m3u(ITALY_M3U))
+    assert [c.name for c in chans][:2] == ["Canale 5 HD (1080p)", "Rai 1 (1080p)"]  # best stream kept
+    regions = dict((c.name, tv.region_of(c)) for c in chans)
+    assert regions["La C TV (720p)"] == "IT-78"            # known local channel
+    assert regions["Tele Sicilia Sacra (576p)"] == "IT-82"  # keyword in the name
+    assert regions["Rai 1 (1080p)"] is None and regions["Deejay TV (1080p)"] is None
+    numbers = [(n, c.name) for n, c in localtv.numbered(chans, tv, "IT-78")]
+    assert numbers[:4] == [(1, "Rai 1 (1080p)"), (5, "Canale 5 HD (1080p)"),
+                           (10, "La C TV (720p)"), (28, "TV 2000 (720p)")]
+    assert [n for n, _ in numbers[4:]] == [100, 101, 102]
+    assert ("IT-78", "Calabria") in tv.regions() and len(tv.regions()) == 20
+
+
+def test_export_italy_with_region_and_genres(tmp_path):
+    pages = {
+        "https://iptv-org.github.io/iptv/countries/it.m3u": ITALY_M3U,
+        "https://iptv-org.github.io/iptv/categories/religious.m3u": (
+            "#EXTM3U\n#EXTINF:-1 tvg-id=\"TV2000.it@SD\",TV 2000\nhttp://it/6.m3u8\n"
+            "#EXTINF:-1 tvg-id=\"TeleVaticano.va@SD\",Vatican TV\nhttp://va/1.m3u8\n"
+            "#EXTINF:-1 tvg-id=\"GodTV.us@SD\",God TV\nhttp://us/1.m3u8\n"),
+        "https://iptv-org.github.io/iptv/languages/ita.m3u": (
+            "#EXTM3U\n#EXTINF:-1,Vatican TV\nhttp://va/1.m3u8\n"),
+    }
+    fetcher = FakeFetcher(pages)
+    catalog = IptvOrg(fetcher, data_dir=DATA_DIR)
+    out = tmp_path / "tv"
+    res = livetv.export(catalog, fetcher, str(out), ["IT"], data_dir=DATA_DIR, region="IT-78",
+                        genres=["religious"], genre_languages=["ita"], language="it")
+    assert res.errors == []
+    rows = parse_m3u((out / "channels.m3u").read_text(encoding="utf-8"))
+    by_name = dict((c.name, c) for c in rows)
+    assert "Telefriuli" not in by_name                   # other region dropped
+    assert "God TV" not in by_name                       # not in Italian
+    assert by_name["La C TV"].groups == ["Italy", "Calabria", "Generalisti"]
+    assert by_name["TV 2000"].groups == ["Italy", "Religione"]
+    assert by_name["Vatican TV"].groups == ["Religione"]
+    assert rows[0].name == "Rai 1"  # tags such as "(1080p)" removed
+
+    res = livetv.export(catalog, fetcher, str(out), ["IT"], data_dir=DATA_DIR, region="IT-78",
+                        other_regions=True, numbering=False)
+    rows = parse_m3u((out / "channels.m3u").read_text(encoding="utf-8"))
+    assert "Telefriuli" in [c.name for c in rows]
+    assert rows[0].name == "Canale 5 HD"  # playlist order without numbering
+
+
+def test_category_names():
+    from resources.lib.localtv import category_name
+    assert category_name("Movies", "it") == "Film"
+    assert category_name("movies", "en") == "Movies"
+    assert category_name("Undefined", "it") is None

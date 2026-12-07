@@ -96,6 +96,12 @@ STRINGS = {
             "[CR][CR]Vedi ancora canali vecchi? Impostazioni > PVR e TV in diretta > Generale > Cancella dati."),
     30044: ("Automatic setup not completed: follow the manual steps.",
             "Configurazione automatica non completata: segui i passaggi manuali."),
+    30045: ("Choose your region (local channels)", "Scegli la tua regione (canali locali)"),
+    30046: ("None", "Nessuna"),
+    30047: ("Regions", "Regioni"),
+    30048: ("Choose countries", "Scegli i Paesi"),
+    30049: ("Choose genre lists", "Scegli le liste per genere"),
+    30051: ("TV section updated", "Sezione TV aggiornata"),
     # settings
     30100: ("General", "Generale"),
     30101: ("Playback", "Riproduzione"),
@@ -129,6 +135,13 @@ STRINGS = {
             "Nascondi i canali che sembrano a pagamento (consigliato)"),
     30129: ("Hide adult content (recommended)", "Nascondi i contenuti per adulti (consigliato)"),
     30130: ("Protection", "Protezione"),
+    30131: ("Region code (e.g. IT-78)", "Codice regione (es. IT-78)"),
+    30132: ("Show local channels of other regions", "Mostra i canali locali delle altre regioni"),
+    30133: ("Genre lists (category codes)", "Liste per genere (codici categoria)"),
+    30134: ("Languages of the genre lists (codes, e.g. ita eng)",
+            "Lingue delle liste per genere (codici, es. ita eng)"),
+    30135: ("Italian channel numbering (1 Rai 1, 5 Canale 5...)",
+            "Numerazione italiana dei canali (1 Rai 1, 5 Canale 5...)"),
 }
 
 HEADER = '''# Kodi Media Center language file

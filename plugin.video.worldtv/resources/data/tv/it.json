@@ -1,0 +1,631 @@
+{
+ "country": "IT",
+ "lcn": [
+  {
+   "id": "Rai1.it",
+   "number": 1
+  },
+  {
+   "id": "Rai2.it",
+   "number": 2
+  },
+  {
+   "id": "Rai3.it",
+   "number": 3
+  },
+  {
+   "id": "Rete4.it",
+   "number": 4
+  },
+  {
+   "id": "Canale5.it",
+   "number": 5
+  },
+  {
+   "id": "Italia1.it",
+   "number": 6
+  },
+  {
+   "id": "LA7.it",
+   "number": 7
+  },
+  {
+   "id": "TV8.it",
+   "number": 8
+  },
+  {
+   "id": "Nove.it",
+   "number": 9
+  },
+  {
+   "id": "20.it",
+   "number": 20
+  },
+  {
+   "id": "Rai4.it",
+   "number": 21
+  },
+  {
+   "id": "Iris.it",
+   "number": 22
+  },
+  {
+   "id": "Rai5.it",
+   "number": 23
+  },
+  {
+   "id": "RaiMovie.it",
+   "number": 24
+  },
+  {
+   "id": "RaiPremium.it",
+   "number": 25
+  },
+  {
+   "id": "Cielo.it",
+   "number": 26
+  },
+  {
+   "id": "Twentyseven.it",
+   "number": 27
+  },
+  {
+   "id": "TV2000.it",
+   "number": 28
+  },
+  {
+   "id": "La7Cinema.it",
+   "number": 29
+  },
+  {
+   "id": "La5.it",
+   "number": 30
+  },
+  {
+   "id": "RealTime.it",
+   "number": 31
+  },
+  {
+   "id": "QVC.it",
+   "number": 32
+  },
+  {
+   "id": "FoodNetwork.it",
+   "number": 33
+  },
+  {
+   "id": "Cine34.it",
+   "number": 34
+  },
+  {
+   "id": "Focus.it",
+   "number": 35
+  },
+  {
+   "id": "RTL1025TV.it",
+   "number": 36
+  },
+  {
+   "id": "Giallo.it",
+   "number": 38
+  },
+  {
+   "id": "TopCrime.it",
+   "number": 39
+  },
+  {
+   "id": "Boing.it",
+   "number": 40
+  },
+  {
+   "id": "K2.it",
+   "number": 41
+  },
+  {
+   "id": "RaiGulp.it",
+   "number": 42
+  },
+  {
+   "id": "RaiYoyo.it",
+   "number": 43
+  },
+  {
+   "id": "Frisbee.it",
+   "number": 44
+  },
+  {
+   "id": "Cartoonito.it",
+   "number": 46
+  },
+  {
+   "id": "Super.it",
+   "number": 47
+  },
+  {
+   "id": "RaiNews24.it",
+   "number": 48
+  },
+  {
+   "id": "Italia2.it",
+   "number": 49
+  },
+  {
+   "id": "SkyTG24.it",
+   "number": 50
+  },
+  {
+   "id": "TGCom24.it",
+   "number": 51
+  },
+  {
+   "id": "DMAX.it",
+   "number": 52
+  },
+  {
+   "id": "RaiStoria.it",
+   "number": 54
+  },
+  {
+   "id": "MediasetExtra.it",
+   "number": 55
+  },
+  {
+   "id": "HGTV.it",
+   "number": 56
+  },
+  {
+   "id": "RaiScuola.it",
+   "number": 57
+  },
+  {
+   "id": "RaiSport.it",
+   "number": 58
+  },
+  {
+   "id": "MotorTrend.it",
+   "number": 59
+  },
+  {
+   "id": "Sportitalia.it",
+   "number": 60
+  },
+  {
+   "id": "SuperTennis.it",
+   "number": 64
+  }
+ ],
+ "local_numbers": [
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  98,
+  99
+ ],
+ "not_local": [
+  "LazioStyleChannel.it",
+  "MilanTV.it",
+  "InterTV.it",
+  "RaiItalia.it",
+  "RaiWorldPremium.it",
+  "MediasetItalia.it"
+ ],
+ "regions": {
+  "IT-21": {
+   "channels": [
+    "ReteBiellaTV.it",
+    "OndaNovaraTV.it",
+    "Telegranda.it",
+    "PrimAntennaTV.it",
+    "GRPVERATV.it"
+   ],
+   "keywords": [
+    "alessandria",
+    "asti",
+    "biella",
+    "cuneo",
+    "cusio",
+    "novara",
+    "ossola",
+    "piemonte",
+    "torino",
+    "verbano",
+    "verbano-cusio-ossola",
+    "vercelli"
+   ],
+   "name": "Piemonte"
+  },
+  "IT-23": {
+   "channels": [],
+   "keywords": [
+    "aosta",
+    "valle d aosta",
+    "vallee d aoste"
+   ],
+   "name": "Valle d'Aosta"
+  },
+  "IT-25": {
+   "channels": [
+    "BergamoTV.it",
+    "EliveTVBrescia.it",
+    "EspansioneTV.it",
+    "SuperSix.it",
+    "Telepavia.it",
+    "TSNTeleSondrioNews.it",
+    "Telemantova.it",
+    "Antenna2TV.it",
+    "Telenova.it"
+   ],
+   "keywords": [
+    "bergamo",
+    "brescia",
+    "brianza",
+    "como",
+    "cremona",
+    "lecco",
+    "lodi",
+    "lombardia",
+    "mantova",
+    "milano",
+    "monza",
+    "monza e brianza",
+    "pavia",
+    "sondrio",
+    "varese"
+   ],
+   "name": "Lombardia"
+  },
+  "IT-32": {
+   "channels": [
+    "RaiSudtirol.it",
+    "RTTRTrento.it",
+    "TelepaceTrento.it",
+    "AltoAdigeTV.it",
+    "PeerTVAltoAdige.it",
+    "PeerTVSouthTyrol.it",
+    "PeerTVSudtirol.it"
+   ],
+   "keywords": [
+    "alto adige",
+    "bolzano",
+    "south tyrol",
+    "sudtirol",
+    "trentino",
+    "trento"
+   ],
+   "name": "Trentino-Alto Adige"
+  },
+  "IT-34": {
+   "channels": [
+    "AntennaTre.it",
+    "Reteveneta.it",
+    "TeleArena.it",
+    "TeleChiara.it",
+    "TeleVenezia.it",
+    "TV7Triveneta.it",
+    "TVAVicenza.it",
+    "RadioBirikinaTV.it"
+   ],
+   "keywords": [
+    "belluno",
+    "padova",
+    "rovigo",
+    "treviso",
+    "triveneta",
+    "veneto",
+    "venezia",
+    "verona",
+    "vicenza"
+   ],
+   "name": "Veneto"
+  },
+  "IT-36": {
+   "channels": [
+    "Telefriuli.it",
+    "TeleQuattro.it",
+    "RadioPiterPanTV.it"
+   ],
+   "keywords": [
+    "friuli",
+    "gorizia",
+    "pordenone",
+    "trieste",
+    "udine",
+    "venezia giulia"
+   ],
+   "name": "Friuli Venezia Giulia"
+  },
+  "IT-42": {
+   "channels": [
+    "Primocanale.it",
+    "Telenord.it",
+    "EntellaTV.it"
+   ],
+   "keywords": [
+    "genova",
+    "imperia",
+    "la spezia",
+    "liguria",
+    "savona"
+   ],
+   "name": "Liguria"
+  },
+  "IT-45": {
+   "channels": [
+    "Teleromagna.it",
+    "Telestense.it",
+    "Teletricolore.it",
+    "TVQuiModena.it",
+    "IcaroTV.it",
+    "MadeinBOTV.it",
+    "Teleliberta.it",
+    "RadioBrunoTV.it",
+    "eTvRete7.it"
+   ],
+   "keywords": [
+    "bologna",
+    "cesena",
+    "emilia",
+    "ferrara",
+    "forlì",
+    "forlì-cesena",
+    "modena",
+    "parma",
+    "piacenza",
+    "ravenna",
+    "reggio emilia",
+    "rimini",
+    "romagna"
+   ],
+   "name": "Emilia-Romagna"
+  },
+  "IT-52": {
+   "channels": [
+    "TVPrato.it",
+    "tv9Telemaremma.it",
+    "Italia7.it",
+    "TVL.it",
+    "50Canale.it",
+    "RTV38.it"
+   ],
+   "keywords": [
+    "arezzo",
+    "carrara",
+    "firenze",
+    "grosseto",
+    "livorno",
+    "lucca",
+    "maremma",
+    "massa",
+    "massa-carrara",
+    "pisa",
+    "pistoia",
+    "prato",
+    "siena",
+    "toscana"
+   ],
+   "name": "Toscana"
+  },
+  "IT-55": {
+   "channels": [
+    "UmbriaTV.it"
+   ],
+   "keywords": [
+    "perugia",
+    "terni",
+    "umbria"
+   ],
+   "name": "Umbria"
+  },
+  "IT-57": {
+   "channels": [
+    "FanoTV.it",
+    "eTvMarche.it"
+   ],
+   "keywords": [
+    "ancona",
+    "ascoli piceno",
+    "fermo",
+    "macerata",
+    "marche",
+    "pesaro",
+    "pesaro e urbino",
+    "urbino"
+   ],
+   "name": "Marche"
+  },
+  "IT-62": {
+   "channels": [
+    "LazioTV.it",
+    "TeleTusciaSabina2000.it"
+   ],
+   "keywords": [
+    "frosinone",
+    "latina",
+    "lazio",
+    "rieti",
+    "roma",
+    "viterbo"
+   ],
+   "name": "Lazio"
+  },
+  "IT-65": {
+   "channels": [
+    "TeleAbruzzo.it",
+    "SuperJTVTeramo.it",
+    "Rete8.it"
+   ],
+   "keywords": [
+    "abruzzo",
+    "chieti",
+    "l aquila",
+    "pescara",
+    "teramo"
+   ],
+   "name": "Abruzzo"
+  },
+  "IT-67": {
+   "channels": [
+    "Telemolise.it",
+    "TLTMolise.it"
+   ],
+   "keywords": [
+    "campobasso",
+    "isernia",
+    "molise"
+   ],
+   "name": "Molise"
+  },
+  "IT-72": {
+   "channels": [
+    "KissKissNapoliTV.it",
+    "QuartoCanaleFlegreo.it",
+    "TV7Benevento.it",
+    "LeCronacheTV.it",
+    "Canale8.it",
+    "LiraTV.it"
+   ],
+   "keywords": [
+    "avellino",
+    "benevento",
+    "campania",
+    "caserta",
+    "napoli",
+    "salerno"
+   ],
+   "name": "Campania"
+  },
+  "IT-75": {
+   "channels": [
+    "AntennaSud.it",
+    "AntennaSudExtra.it",
+    "Telefoggia.it",
+    "Canale2Altamura.it",
+    "RadioNorbaTV.it",
+    "TeleRama.it",
+    "Canale7.it"
+   ],
+   "keywords": [
+    "andria",
+    "bari",
+    "barletta",
+    "barletta-andria-trani",
+    "brindisi",
+    "foggia",
+    "lecce",
+    "puglia",
+    "taranto",
+    "trani"
+   ],
+   "name": "Puglia"
+  },
+  "IT-77": {
+   "channels": [],
+   "keywords": [
+    "basilicata",
+    "lucania",
+    "matera",
+    "potenza"
+   ],
+   "name": "Basilicata"
+  },
+  "IT-78": {
+   "channels": [
+    "CalabriaTV.it",
+    "LaCTV.it",
+    "LaCNews24.it",
+    "RTCTelecalabria.it",
+    "EsperiaTV.it",
+    "TaurianovaTV.it"
+   ],
+   "keywords": [
+    "calabria",
+    "catanzaro",
+    "cosenza",
+    "crotone",
+    "reggio calabria",
+    "vibo valentia"
+   ],
+   "name": "Calabria"
+  },
+  "IT-82": {
+   "channels": [
+    "AntennaSicilia.it",
+    "EtnaEspressoChannel.it",
+    "LaTR3Marsala.it",
+    "PrimaTV.it",
+    "RadioTaorminaSicilia.it",
+    "TelePegasoCatania.it",
+    "TeleRadioSciacca.it",
+    "Teleacras.it",
+    "Telegela647.it",
+    "Telejato.it",
+    "TeleMistretta.it",
+    "TelesudTrapani.it"
+   ],
+   "keywords": [
+    "agrigento",
+    "caltanissetta",
+    "catania",
+    "enna",
+    "messina",
+    "palermo",
+    "ragusa",
+    "sicilia",
+    "siracusa",
+    "trapani"
+   ],
+   "name": "Sicilia"
+  },
+  "IT-88": {
+   "channels": [
+    "RadioIglesias.it",
+    "RadioIglesiasSardegna.it",
+    "SuperTVOristano.it",
+    "VideolinaSardegna.it"
+   ],
+   "keywords": [
+    "cagliari",
+    "nuoro",
+    "oristano",
+    "sardegna",
+    "sassari",
+    "sud sardegna"
+   ],
+   "name": "Sardegna"
+  }
+ }
+}

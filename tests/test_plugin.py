@@ -219,3 +219,56 @@ def test_paid_and_adult_channels_hidden(monkeypatch):
     xbmcaddon.settings.update(hide_paid=False, hide_adult=False)
     run("?action=list&kind=countries&code=SM")
     assert len(labels()) == 6
+
+
+# -- Italian numbering, regions and choices --------------------------------------------
+
+ITALY = "#EXTM3U\n" + "".join(
+    '#EXTINF:-1 tvg-id="%s" group-title="%s",%s\nhttp://it/%d.m3u8\n' % (tid, grp, name, i)
+    for i, (tid, grp, name) in enumerate(
+        [("Canale5.it@HD", "General", "Canale 5 HD"), ("Rai1.it@SD", "General", "Rai 1"),
+         ("LaCTV.it@SD", "General", "La C TV"), ("Telefriuli.it@SD", "General", "Telefriuli")]
+        + [("X%d.it@SD" % n, "Music", "Music %02d" % n) for n in range(20)]))
+
+
+def test_italy_has_regions_folder_and_numbered_list(monkeypatch):
+    monkeypatch.setitem(PAGES, "https://iptv-org.github.io/iptv/countries/it.m3u", ITALY)
+    run("?action=list&kind=countries&code=IT")
+    assert labels()[:2] == ["[B]#30008[/B] (24)", "[B]#30047[/B]"]
+    all_url, regions_url = [u for u, _, _ in xbmcplugin.directory["items"][:2]]
+
+    run("?" + urlparse(all_url).query)
+    assert labels()[:3] == ["1 - Rai 1", "5 - Canale 5 HD", "100 - La C TV"]
+
+    xbmcaddon.settings["tv_region"] = "IT-78"
+    run("?" + urlparse(all_url).query)
+    assert labels()[:3] == ["1 - Rai 1", "5 - Canale 5 HD", "10 - La C TV"]
+    assert "Telefriuli" not in " ".join(labels())  # other region hidden
+
+    run("?" + urlparse(regions_url).query)
+    assert "[B]Calabria[/B]" in labels() and len(labels()) == 20
+    friuli = [u for u, item, _ in xbmcplugin.directory["items"] if item.label == "Friuli Venezia Giulia"][0]
+    run("?" + urlparse(friuli).query)
+    assert labels() == ["10 - Telefriuli"]
+
+
+def test_choose_region_countries_genres():
+    xbmcgui.select_answers[:] = [3]  # 0 = none, then Abruzzo, Basilicata, Calabria...
+    plugin_mod.Plugin([BASE, "-1", "?action=choose_region"]).run()
+    heading, options, _ = xbmcgui.selects[-1]
+    assert options[0] == "#30046" and options[3] == "Calabria"
+    assert xbmcaddon.settings["tv_region"] == "IT-78"
+
+    xbmcgui.select_answers[:] = [[0, 1]]
+    plugin_mod.Plugin([BASE, "-1", "?action=choose_countries"]).run()
+    assert len(xbmcaddon.settings["tv_countries"].split()) == 2
+
+    xbmc.language[0] = "it"
+    try:
+        xbmcgui.select_answers[:] = [[0]]
+        plugin_mod.Plugin([BASE, "-1", "?action=choose_genres"]).run()
+        heading, options, preselect = xbmcgui.selects[-1]
+        assert "Documentari" in options and "XXX" not in options
+        assert xbmcaddon.settings["tv_genres"] == "animation"
+    finally:
+        xbmc.language[0] = "en"

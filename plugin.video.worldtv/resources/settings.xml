@@ -130,11 +130,57 @@
                     <default>false</default>
                     <control type="toggle"/>
                 </setting>
-                <setting id="tv_countries" type="string" label="30122" help="">
+                <setting id="tv_choose_countries" type="action" label="30048" help="">
                     <level>0</level>
+                    <data>RunPlugin(plugin://plugin.video.worldtv/?action=choose_countries)</data>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="button" format="action"><close>true</close></control>
+                </setting>
+                <setting id="tv_countries" type="string" label="30122" help="">
+                    <level>2</level>
                     <default>IT</default>
                     <constraints><allowempty>true</allowempty></constraints>
                     <control type="edit" format="string"><heading>30122</heading></control>
+                </setting>
+                <setting id="tv_choose_region" type="action" label="30045" help="">
+                    <level>0</level>
+                    <data>RunPlugin(plugin://plugin.video.worldtv/?action=choose_region)</data>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="button" format="action"><close>true</close></control>
+                </setting>
+                <setting id="tv_region" type="string" label="30131" help="">
+                    <level>2</level>
+                    <default/>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="edit" format="string"><heading>30131</heading></control>
+                </setting>
+                <setting id="tv_other_regions" type="boolean" label="30132" help="">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="tv_numbering" type="boolean" label="30135" help="">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="tv_choose_genres" type="action" label="30049" help="">
+                    <level>0</level>
+                    <data>RunPlugin(plugin://plugin.video.worldtv/?action=choose_genres)</data>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="button" format="action"><close>true</close></control>
+                </setting>
+                <setting id="tv_genres" type="string" label="30133" help="">
+                    <level>2</level>
+                    <default>movies documentary religious</default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="edit" format="string"><heading>30133</heading></control>
+                </setting>
+                <setting id="tv_genre_languages" type="string" label="30134" help="">
+                    <level>0</level>
+                    <default>ita</default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="edit" format="string"><heading>30134</heading></control>
                 </setting>
                 <setting id="tv_favourites" type="boolean" label="30123" help="">
                     <level>0</level>

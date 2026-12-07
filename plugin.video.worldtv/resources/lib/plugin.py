@@ -17,7 +17,7 @@ import xbmcvfs
 
 from .catalog import (IptvOrg, channels_in_group, filter_channels, flag_url,
                       group_names, search_channels)
-from . import livetv, pvrsetup
+from . import livetv, localtv, pvrsetup
 from .fetcher import Fetcher, FetchError
 from .m3u import Channel, encode_headers, parse_m3u
 from .storage import ChannelList
@@ -56,11 +56,9 @@ class Plugin(object):
             ttl_seconds=self.setting_int("cache_hours", 12) * 3600,
             user_agent=self.setting_str("user_agent"),
         )
-        self.catalog = IptvOrg(
-            self.fetcher,
-            base_url=self.setting_str("base_url"),
-            data_dir=os.path.join(self.addon_path, "resources", "data"),
-        )
+        self.data_dir = os.path.join(self.addon_path, "resources", "data")
+        self.catalog = IptvOrg(self.fetcher, base_url=self.setting_str("base_url"), data_dir=self.data_dir)
+        self.language = (xbmc.getLanguage(xbmc.ISO_639_1) or "en").lower()
         self.favourites = ChannelList(os.path.join(self.profile, "favourites.json"))
         self.recent = ChannelList(os.path.join(self.profile, "recent.json"), limit=RECENT_LIMIT)
 
@@ -117,8 +115,8 @@ class Plugin(object):
             item.addContextMenuItems(context)
         return url, item, True
 
-    def channel_item(self, channel, context_extra=None):
-        item = xbmcgui.ListItem(label=channel.name, offscreen=True)
+    def channel_item(self, channel, context_extra=None, label=None):
+        item = xbmcgui.ListItem(label=label or channel.name, offscreen=True)
         logo = channel.logo or self.icon
         item.setArt({"thumb": logo, "icon": logo, "poster": logo, "fanart": self.fanart})
         plot = channel.group.replace(";", ", ")
@@ -222,16 +220,117 @@ class Plugin(object):
             return self._list_channels(channels_in_group(channels, group))
         channels = self._filtered(channels)
         groups = group_names(channels)
+        country_tv = self._country_tv(base_params)
         if not self.setting_bool("group_by_category", True) or len(groups) < 2 or len(channels) < 20:
+            if country_tv:
+                return self._numbered_listing(channels, country_tv)
             return self._list_channels(channels)
         action = base_params.pop("action", "list")
         items = [self.folder("[B]%s[/B] (%d)" % (self.tr(30008), len(channels)),
                              self.url_for(action, group_all="1", **base_params))]
+        if country_tv:
+            items.append(self.folder("[B]%s[/B]" % self.tr(30047),
+                                     self.url_for("regions", code=country_tv.country)))
         for name in groups:
             count = len(channels_in_group(channels, name))
             label = "%s (%d)" % (name or self.tr(30009), count)
             items.append(self.folder(label, self.url_for(action, group=name, **base_params)))
         self.end(items, content="files", sort=False)
+
+    # -- national numbering and regions (resources/data/tv/<country>.json) -------------
+    def _country_tv(self, params):
+        if params.get("kind", "countries") != "countries" or params.get("action") == "custom_list":
+            return None
+        return localtv.CountryTV.load(self.data_dir, params.get("code", ""))
+
+    def _region_for(self, country):
+        region = self.setting_str("tv_region")
+        return region if region.upper().startswith(country.upper() + "-") else None
+
+    def _numbered_listing(self, channels, country_tv, region=None, only_region=False):
+        """'1 - Rai 1', '2 - Rai 2'... as on the country's digital terrestrial TV."""
+        region = region or self._region_for(country_tv.country)
+        other = self.setting_bool("tv_other_regions", False)
+        channels = localtv.dedupe(channels)
+        if only_region:
+            channels = [c for c in channels if country_tv.region_of(c) == region]
+        else:
+            channels = [c for c in channels if country_tv.keep(c, region, other)]
+        rows = localtv.numbered(channels, country_tv, region)
+        if not rows:
+            self.notify(self.tr(30014))
+        self.end([self.channel_item(c, label="%d - %s" % (n, c.name)) for n, c in rows], sort=False)
+
+    def regions(self):
+        code = self.params.get("code", "")
+        country_tv = localtv.CountryTV.load(self.data_dir, code)
+        if not country_tv:
+            return self.fail(self.tr(30014))
+        current = self.setting_str("tv_region")
+        items = []
+        for region, name in country_tv.regions():
+            label = "[B]%s[/B]" % name if region == current else name
+            items.append(self.folder(label, self.url_for("region_list", code=code, region=region)))
+        self.end(items, content="files", sort=False)
+
+    def region_list(self):
+        code, region = self.params.get("code", ""), self.params.get("region", "")
+        country_tv = localtv.CountryTV.load(self.data_dir, code)
+        try:
+            channels = self._filtered(self.catalog.channels("countries", code))
+        except FetchError as exc:
+            log(exc, xbmc.LOGWARNING)
+            return self.fail()
+        self._numbered_listing(channels, country_tv, region=region, only_region=True)
+
+    # -- choices for the TV section (lists are easier than typing codes) ------------
+    def choose_region(self, refresh=True):
+        country_tv = localtv.CountryTV.load(self.data_dir, "IT")
+        regions = country_tv.regions()
+        options = [self.tr(30046)] + [name for _, name in regions]
+        codes = ["none"] + [code for code, _ in regions]
+        current = self.setting_str("tv_region")
+        choice = xbmcgui.Dialog().select(self.tr(30045), options,
+                                         preselect=codes.index(current) if current in codes else 0)
+        if choice < 0:
+            return False
+        self.addon.setSetting("tv_region", codes[choice])
+        if refresh:
+            self._after_tv_change()
+        return True
+
+    def choose_countries(self):
+        countries = self.catalog.countries()
+        current = set(c.upper() for c in livetv.parse_list(self.setting_str("tv_countries", "IT")))
+        chosen = xbmcgui.Dialog().multiselect(
+            self.tr(30048), [c["name"] for c in countries],
+            preselect=[i for i, c in enumerate(countries) if c["code"] in current])
+        if chosen is None:
+            return
+        self.addon.setSetting("tv_countries", " ".join(countries[i]["code"] for i in chosen))
+        self._after_tv_change()
+
+    def choose_genres(self):
+        categories = [c for c in self.catalog.categories() if c["id"] != "xxx"]
+        current = set(livetv.parse_list(self.setting_str("tv_genres", "movies documentary religious")))
+        chosen = xbmcgui.Dialog().multiselect(
+            self.tr(30049), [localtv.category_name(c["id"], self.language) for c in categories],
+            preselect=[i for i, c in enumerate(categories) if c["id"] in current])
+        if chosen is None:
+            return
+        self.addon.setSetting("tv_genres", " ".join(categories[i]["id"] for i in chosen))
+        self._after_tv_change()
+
+    def _after_tv_change(self):
+        """Rebuild the TV files and make IPTV Simple Client load them now."""
+        if not self.setting_bool("tv_enabled"):
+            return
+        self.tv_export()
+        if pvrsetup.PVR_ID in [i for i, _ in pvrsetup.enabled_pvr_clients(xbmc)]:
+            pvrsetup.set_enabled(xbmc, pvrsetup.PVR_ID, False)
+            xbmc.sleep(1000)
+            pvrsetup.set_enabled(xbmc, pvrsetup.PVR_ID, True)
+            self.notify(self.tr(30051))
 
     # -- favourites / recent -----------------------------------------------------
     def favourites_view(self):
@@ -431,6 +530,13 @@ class Plugin(object):
                 favourites_group=self.tr(30003),
                 epg_urls=livetv.parse_list(self.setting_str("tv_epg_urls")),
                 filters=self._filter_options(),
+                data_dir=self.data_dir,
+                region=self.setting_str("tv_region") if self.setting_str("tv_region") != "none" else None,
+                other_regions=self.setting_bool("tv_other_regions", False),
+                genres=livetv.parse_list(self.setting_str("tv_genres", "movies documentary religious")),
+                genre_languages=livetv.parse_list(self.setting_str("tv_genre_languages", "ita")),
+                language=self.language,
+                numbering=self.setting_bool("tv_numbering", True),
                 progress=(lambda pct, msg: progress.update(pct, message=msg)) if progress else None,
             )
         finally:
@@ -460,6 +566,9 @@ class Plugin(object):
     def tv_setup(self):
         """Menu entry: create the files and set up IPTV Simple Client automatically."""
         self.addon.setSetting("tv_enabled", "true")
+        countries = [c.upper() for c in livetv.parse_list(self.setting_str("tv_countries", "IT"))]
+        if "IT" in countries and not self.setting_str("tv_region"):
+            self.choose_region(refresh=False)  # asked once; "none" is a valid answer
         self.tv_export()
         name = self.addon.getAddonInfo("name")
         dialog = xbmcgui.Dialog()
@@ -562,6 +671,11 @@ class Plugin(object):
             "clear_cache": self.clear_cache,
             "settings": self.settings,
             "tv_setup": self.tv_setup,
+            "regions": self.regions,
+            "region_list": self.region_list,
+            "choose_region": self.choose_region,
+            "choose_countries": self.choose_countries,
+            "choose_genres": self.choose_genres,
             "tv_export": self.tv_export,
         }
         handler = routes.get(action)
@@ -581,6 +695,9 @@ class Plugin(object):
         except (FetchError, KeyError, ValueError) as exc:
             log(exc, xbmc.LOGWARNING)
             return self.fail()
+        country_tv = self._country_tv(self.params) if action == "list" else None
+        if country_tv:
+            return self._numbered_listing(self._filtered(channels), country_tv)
         self._list_channels(channels)
 
 

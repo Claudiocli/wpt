@@ -64,6 +64,19 @@ Se vedi ancora canali vecchi: *Impostazioni → PVR e TV in diretta → Generale
 
 Configurazione manuale, se serve: in **IPTV Simple Client → Configura** imposta *Generale*: Posizione = **Percorso locale**, playlist M3U = `special://profile/addon_data/plugin.video.worldtv/tv/channels.m3u`; *EPG*: Posizione = **Percorso locale**, XMLTV = `special://profile/addon_data/plugin.video.worldtv/tv/guide.xml`.
 
+### Numerazione italiana, regioni e generi
+
+Se tra i Paesi della sezione TV c'è l'Italia, la sezione TV somiglia al digitale terrestre:
+
+- **Numeri dei canali**: 1 Rai 1, 2 Rai 2, 3 Rai 3, 4 Rete 4, 5 Canale 5, 6 Italia 1, 7 La7, 8 TV8, 9 Nove, 20 Mediaset 20, 21 Rai 4 ... I canali senza numero nazionale seguono dal 100.
+- **Regione**: scegli la tua (*Impostazioni → TV in diretta → Scegli la tua regione*, chiesta anche la prima volta). I suoi canali locali prendono i numeri 10-19 e poi 71-99, come su un televisore vero, e un gruppo dedicato (es. "Calabria"); i canali locali delle altre regioni sono nascosti (si possono mostrare).
+- **Gruppi per genere**: ogni canale finisce anche nel gruppo della sua categoria (Film, Notizie, Religione, Bambini...). *Scegli le liste per genere* aggiunge i canali di quei generi **da tutto il mondo**, limitati alle lingue scelte (predefinito `ita`): per esempio i canali religiosi in italiano dal Vaticano o dalla Svizzera.
+- Gli stream doppi dello stesso canale vengono uniti (resta il migliore) e dai nomi spariscono etichette come "(1080p)".
+
+Gli stessi numeri si vedono nell'add-on in **Paesi → Italia → Tutti i canali**, e **Paesi → Italia → Regioni** elenca i canali locali di ogni regione.
+
+I dati (numeri, regioni, canali locali noti, parole chiave) sono in `resources/data/tv/it.json`, generato da `tools/gen_tv_data.py`: modifica le tabelle lì e rilancialo. I canali locali non in tabella vengono riconosciuti dal nome della regione o provincia nel loro nome (es. "Bergamo TV" → Lombardia).
+
 Un servizio in background rigenera i file ogni 12 ore (configurabile). Nelle impostazioni (**TV in diretta**) scegli:
 - **Paesi**: codici separati da spazi, es. `IT SM VA CH`; i preferiti vengono aggiunti in cima.
 - **Indirizzi guida TV**: uno o più file XMLTV (anche `.gz`). Predefinito: guida Italia di epgshare01. I canali vengono abbinati alla guida per id o per nome ("Rai 1 HD (1080p)" → "rai1"); la guida viene ridotta ai soli canali in lista, per restare leggera.
@@ -77,7 +90,7 @@ plugin.video.worldtv/
 └── resources/
     ├── settings.xml          impostazioni
     ├── language/             traduzioni (generate da tools/gen_strings.py)
-    ├── data/                 liste di riserva (Paesi, categorie, lingue)
+    ├── data/                 liste di riserva; tv/it.json = numerazione e regioni italiane
     ├── media/                icona e fanart
     └── lib/
         ├── m3u.py            parser M3U            (Python puro)
@@ -86,6 +99,8 @@ plugin.video.worldtv/
         ├── storage.py        preferiti / recenti   (Python puro)
         ├── livetv.py         export M3U + guida XMLTV per la sezione TV (Python puro)
         ├── pvrsetup.py       configurazione automatica di IPTV Simple Client
+        ├── localtv.py        numerazione, regioni, generi (Python puro)
+        ├── keys.py           normalizzazione di nomi e id dei canali (Python puro)
         ├── service.py        servizio che aggiorna lista e guida in background
         └── plugin.py         router e interfaccia Kodi
 tests/                        pytest + finti moduli Kodi (tests/kodi_stubs)

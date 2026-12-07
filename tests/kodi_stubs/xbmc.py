@@ -2,6 +2,8 @@
 import json
 
 LOGDEBUG, LOGINFO, LOGWARNING, LOGERROR = 0, 1, 2, 3
+ISO_639_1 = 0
+language = ["en"]
 logs = []
 builtins = []
 cond_visibility = {"System.HasAddon(inputstream.adaptive)": True}
@@ -57,3 +59,7 @@ class Monitor(object):
 
     def waitForAbort(self, timeout=0):
         return True
+
+
+def getLanguage(fmt=None, region=False):
+    return language[0]
