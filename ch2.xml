@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channels>
+  <channel site="guida.tv" site_id="68696575/dea-kids" lang="it" xmltv_id="DeAKids.it@SD">DeA Kids</channel>
+  <channel site="guida.tv" site_id="73846765/cartoon-network-italy" lang="it" xmltv_id="CartoonNetwork.it@SD">Cartoon Network Italy</channel>
+  <channel site="superguidatv.it" site_id="alma-tv/583" lang="it" xmltv_id="AlmaTV.it@SD">Alma TV</channel>
+  <channel site="superguidatv.it" site_id="discovery-ch-1/sky-doc-e-lifestyle/90" lang="it" xmltv_id="DiscoveryChannel.it@Plus1">Discovery Ch +1</channel>
+  <channel site="superguidatv.it" site_id="dmax/256" lang="it" xmltv_id="DMAX.it@SD">DMAX</channel>
+  <channel site="superguidatv.it" site_id="donnatv/464" lang="it" xmltv_id="DonnaTV.it@SD">DonnaTv</channel>
+  <channel site="superguidatv.it" site_id="foodnetwork/431" lang="it" xmltv_id="FoodNetwork.it@SD">FoodNetwork</channel>
+  <channel site="superguidatv.it" site_id="giallo/244" lang="it" xmltv_id="Giallo.it@SD">Giallo</channel>
+  <channel site="superguidatv.it" site_id="hgtv-homegarden/575" lang="it" xmltv_id="HGTV.it@SD">HGTV - Home&amp;Garden</channel>
+  <channel site="superguidatv.it" site_id="italia-7-gold/310" lang="it" xmltv_id="7Gold.it@SD">Italia 7 Gold</channel>
+  <channel site="superguidatv.it" site_id="la7/253" lang="it" xmltv_id="LA7.it@SD">La7</channel>
+  <channel site="superguidatv.it" site_id="nove/238" lang="it" xmltv_id="Nove.it@SD">Nove</channel>
+  <channel site="superguidatv.it" site_id="qvc/242" lang="it" xmltv_id="QVC.it@SD">QVC</channel>
+  <channel site="superguidatv.it" site_id="radio-monte-carlo/462" lang="it" xmltv_id="RadioMonteCarloTV.it@SD">Radio Monte Carlo</channel>
+  <channel site="superguidatv.it" site_id="rai-scuola/230" lang="it" xmltv_id="RaiScuola.it@SD">Rai Scuola</channel>
+  <channel site="superguidatv.it" site_id="real-time/255" lang="it" xmltv_id="RealTime.it@SD">Real Time</channel>
+  <channel site="superguidatv.it" site_id="sportitalia/54" lang="it" xmltv_id="Sportitalia.it@SD">Sportitalia</channel>
+  <channel site="tv.blue.ch" site_id="2054" lang="it" xmltv_id="BikeChannel.it@SD">Bike Channel</channel>
+  <channel site="teleboy.ch" site_id="552" lang="it" xmltv_id="BoingPlus.it@SD">Boing Plus</channel>
+</channels>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channels>
+  <channel site="superguidatv.it" site_id="cartoon-network/sky-bambini/212" lang="it" xmltv_id="CartoonNetwork.it@SD">Cartoon Network</channel>
+  <channel site="superguidatv.it" site_id="deakids1/sky-bambini/130" lang="it" xmltv_id="DeAKids.it@Plus1">DeAKids+1</channel>
+  <channel site="tv.blue.ch" site_id="16" lang="it" xmltv_id="AlmaTV.it@SD">ALMA TV</channel>
+  <channel site="tv.blue.ch" site_id="118" lang="it" xmltv_id="Nove.it@SD">NOVE</channel>
+  <channel site="tv.blue.ch" site_id="124" lang="it" xmltv_id="DiscoveryChannel.it@SD">Discovery Channel I</channel>
+  <channel site="tv.blue.ch" site_id="137" lang="it" xmltv_id="DMAX.it@SD">DMAX Italia</channel>
+  <channel site="tv.blue.ch" site_id="191" lang="it" xmltv_id="Giallo.it@SD">Giallo</channel>
+  <channel site="tv.blue.ch" site_id="237" lang="it" xmltv_id="LA7.it@SD">La 7</channel>
+  <channel site="tv.blue.ch" site_id="337" lang="it" xmltv_id="RaiScuola.it@SD">Rai Scuola</channel>
+  <channel site="tv.blue.ch" site_id="346" lang="it" xmltv_id="RealTime.it@SD">Real Time</channel>
+  <channel site="tv.blue.ch" site_id="1348" lang="it" xmltv_id="FoodNetwork.it@SD">Food Network IT</channel>
+  <channel site="tv.blue.ch" site_id="1387" lang="it" xmltv_id="Sportitalia.it@SD">SPORTITALIA</channel>
+  <channel site="tv.blue.ch" site_id="1388" lang="it" xmltv_id="7Gold.it@SD">Telecity</channel>
+  <channel site="tv.blue.ch" site_id="1646" lang="it" xmltv_id="HGTV.it@SD">Home &amp; Garden TV IT</channel>
+</channels>
