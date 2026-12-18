@@ -299,7 +299,7 @@ def test_inputstream_adaptive_props():
     assert "KODIPROP" not in livetv.build_m3u([(1, hls, [])], {})               # disabled
 
 
-def test_dedupe_prefers_the_broadcasters_own_stream():
+def test_dedupe_avoids_bare_ip_and_plain_http():
     from resources.lib import localtv
     text = (
         '#EXTM3U\n'
@@ -313,7 +313,7 @@ def test_dedupe_prefers_the_broadcasters_own_stream():
         'https://live02-seg.msf.cdn.mediaset.net/live/ch-c5/c5-clr.isml/index.m3u8\n'
     )
     (best,) = localtv.dedupe(parse_m3u(text))
-    assert "mediaset.net" in best.url          # official, https, not geo-blocked
+    assert "cdn-redge.media" in best.url       # real host, https, not geo-blocked, best resolution
     only_ip = parse_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="X.it",X\nhttp://1.2.3.4/x.m3u8\n'
                         '#EXTINF:-1 tvg-id="X.it",X (720p)\nhttps://cdn.example.org/x.m3u8\n')
     assert localtv.dedupe(only_ip)[0].url.startswith("https://cdn.example.org")
