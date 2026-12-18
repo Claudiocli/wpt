@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+from urllib.parse import urlsplit
 
 from .keys import id_key, name_key, words
 
@@ -53,10 +54,31 @@ def channel_key(channel):
     return id_key(channel.tvg_id) if channel.tvg_id else name_key(channel.name)
 
 
+# Hosts of the broadcasters themselves: their own streams are preferred to
+# restreams of third parties, which come and go.
+OFFICIAL_HOST_PARTS = (
+    "mediaset", "rai.it", "raiplay", "rainews", "la7.it", "sky.it", "skycdn", "discovery",
+    "dplay", "warnermediacdn", "tv2000", "cdnapisec.kaltura", "rsi.ch", "srgssr", "vatican",
+)
+_IP_HOST_RE = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
+
+
+def _host(url):
+    return (urlsplit(url).hostname or "").lower()
+
+
+def _trust(channel):
+    """(not a raw IP, https, official broadcaster host): higher is better."""
+    host = _host(channel.url)
+    official = any(part in host for part in OFFICIAL_HOST_PARTS)
+    return (not _IP_HOST_RE.match(host), official, channel.url.lower().startswith("https://"))
+
+
 def _quality(channel):
     match = _RESOLUTION_RE.search(channel.name)
     resolution = int(match.group(1)) if match else 0
-    return (not channel.not_247, resolution)
+    # 24/7 first, then trusted origin, then one that is not geo-blocked, then resolution
+    return (not channel.not_247,) + _trust(channel) + (not channel.geo_blocked, resolution)
 
 
 def dedupe(channels):

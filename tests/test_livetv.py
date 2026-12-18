@@ -297,3 +297,23 @@ def test_inputstream_adaptive_props():
     assert chans[1].props == {} and chans[2].props == {"inputstream": "inputstream.ffmpegdirect"}
     assert livetv.adaptive_props(Channel("D", "https://x/d.mpd"), 20)["inputstream.adaptive.manifest_type"] == "mpd"
     assert "KODIPROP" not in livetv.build_m3u([(1, hls, [])], {})               # disabled
+
+
+def test_dedupe_prefers_the_broadcasters_own_stream():
+    from resources.lib import localtv
+    text = (
+        '#EXTM3U\n'
+        '#EXTINF:-1 tvg-id="Canale5.it@HD",Canale 5 HD (1080p)\n'
+        'https://n-5-1.eu.cdn-redge.media/livehls/canale_5/playlist.m3u8\n'
+        '#EXTINF:-1 tvg-id="Canale5.it@HD",Canale 5 HD\n'
+        'http://185.227.34.62/stream/17/index.m3u8\n'
+        '#EXTINF:-1 tvg-id="Canale5.it@SD",Canale 5 [Geo-blocked]\n'
+        'https://live3-mediaset-it.akamaized.net/Content/live/channel(C5)/index.m3u8\n'
+        '#EXTINF:-1 tvg-id="Canale5.it@HD",Canale 5 HD\n'
+        'https://live02-seg.msf.cdn.mediaset.net/live/ch-c5/c5-clr.isml/index.m3u8\n'
+    )
+    (best,) = localtv.dedupe(parse_m3u(text))
+    assert "mediaset.net" in best.url          # official, https, not geo-blocked
+    only_ip = parse_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="X.it",X\nhttp://1.2.3.4/x.m3u8\n'
+                        '#EXTINF:-1 tvg-id="X.it",X (720p)\nhttps://cdn.example.org/x.m3u8\n')
+    assert localtv.dedupe(only_ip)[0].url.startswith("https://cdn.example.org")
