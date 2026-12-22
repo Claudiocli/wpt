@@ -428,3 +428,12 @@ def test_self_test_and_last_errors(tmp_path):
     out = tmp_path / "tv"
     livetv.export(IptvOrg(offline, data_dir=DATA_DIR), offline, str(out), ["IT"], data_dir=DATA_DIR)
     assert livetv.last_errors(str(out)) and "IT" in livetv.last_errors(str(out))[0]
+
+
+def test_pvr_clients_found_under_both_type_names():
+    from resources.lib import pvrsetup
+    xbmc.addons.clear()
+    xbmc.addons["pvr.new"] = {"name": "New style", "enabled": True, "type": "kodi.pvrclient"}
+    xbmc.addons["pvr.old"] = {"name": "Old style", "enabled": True, "type": "xbmc.pvrclient"}
+    xbmc.addons["pvr.off"] = {"name": "Off", "enabled": False, "type": "kodi.pvrclient"}
+    assert pvrsetup.enabled_pvr_clients(xbmc) == [("pvr.new", "New style"), ("pvr.old", "Old style")]

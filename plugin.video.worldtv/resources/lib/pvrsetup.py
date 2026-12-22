@@ -76,11 +76,21 @@ def _jsonrpc(xbmc, method, params):
     return json.loads(xbmc.executeJSONRPC(json.dumps(request)))
 
 
+# Kodi 19+ names the type "kodi.pvrclient"; older versions "xbmc.pvrclient".
+PVR_TYPES = ("kodi.pvrclient", "xbmc.pvrclient")
+
+
 def enabled_pvr_clients(xbmc):
-    reply = _jsonrpc(xbmc, "Addons.GetAddons",
-                     {"type": "xbmc.pvrclient", "enabled": True, "properties": ["name"]})
-    addons = (reply.get("result") or {}).get("addons") or []
-    return [(a["addonid"], a.get("name") or a["addonid"]) for a in addons]
+    found = {}
+    for addon_type in PVR_TYPES:
+        try:
+            reply = _jsonrpc(xbmc, "Addons.GetAddons",
+                             {"type": addon_type, "enabled": True, "properties": ["name"]})
+        except Exception:  # a type this Kodi does not know
+            continue
+        for addon in (reply.get("result") or {}).get("addons") or []:
+            found[addon["addonid"]] = addon.get("name") or addon["addonid"]
+    return sorted(found.items())
 
 
 def set_enabled(xbmc, addon_id, enabled):
