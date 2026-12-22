@@ -405,3 +405,26 @@ def test_export_keeps_previous_lists_when_nothing_downloads(tmp_path):
     fresh = tmp_path / "fresh"              # first run ever: an empty list is written
     livetv.export(IptvOrg(offline, data_dir=DATA_DIR), offline, str(fresh), ["IT"], data_dir=DATA_DIR)
     assert (fresh / "channels.m3u").read_text(encoding="utf-8").strip() == "#EXTM3U"
+
+
+def test_self_test_and_last_errors(tmp_path):
+    pages = {"https://iptv-org.github.io/iptv/countries/it.m3u": ITALY_M3U}
+    fetcher = FakeFetcher(pages)
+    fetcher._download = lambda url: pages[url]          # the real Fetcher has this method
+    catalog = IptvOrg(fetcher, data_dir=DATA_DIR)
+    lines = livetv.self_test(catalog, fetcher, "IT", {}, DATA_DIR)
+    assert lines[0].startswith("download: ") and "numbered:" in lines[-1]
+
+    pages["https://iptv-org.github.io/iptv/countries/it.m3u"] = "<html>blocked</html>"
+    lines = livetv.self_test(catalog, fetcher, "IT", {}, DATA_DIR)
+    assert "0 channels" in lines[0] and "blocked" in lines[1]
+
+    def boom(url):
+        raise IOError("Connection reset")
+    fetcher._download = boom
+    assert "download: OSError Connection reset (test_livetv.py:" in livetv.self_test(catalog, fetcher, "IT")[0]
+
+    offline = FakeFetcher({})
+    out = tmp_path / "tv"
+    livetv.export(IptvOrg(offline, data_dir=DATA_DIR), offline, str(out), ["IT"], data_dir=DATA_DIR)
+    assert livetv.last_errors(str(out)) and "IT" in livetv.last_errors(str(out))[0]

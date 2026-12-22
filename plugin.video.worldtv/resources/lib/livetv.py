@@ -27,6 +27,7 @@ from xml.sax.saxutils import quoteattr
 from .catalog import filter_channels
 
 from .keys import display_name, id_key, name_key  # noqa: F401  (re-exported)
+from . import m3u
 from .m3u import Channel, encode_headers
 from .localtv import CountryTV, category_name, channel_key, dedupe, numbered
 
@@ -381,6 +382,7 @@ def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_gro
         # Nothing could be downloaded (no internet, GitHub unreachable...): keep the
         # lists that worked instead of replacing them with empty ones.
         result.errors.append("no channels downloaded: the previous list was kept")
+        _write_text(os.path.join(out_dir, "last_errors"), "\n".join(result.errors))
         report(100, "")
         return result
 
@@ -409,8 +411,58 @@ def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_gro
     rows, epg_ids, _pinned = pin_variants(rows, epg_ids, fetcher)
     _write_text(m3u_path, build_m3u(rows, epg_ids, adaptive_kodi=adaptive_kodi))
     _write_text(os.path.join(out_dir, "last_export"), str(int(time.time())))
+    _write_text(os.path.join(out_dir, "last_errors"), "\n".join(result.errors))
     report(100, "")
     return result
+
+
+def self_test(catalog, fetcher, country, filters=None, data_dir=None):
+    """Run the steps of an export one by one for the diagnostics screen.
+
+    Returns text lines: what each step gave, or the exception with the place in the
+    code where it happened, so a problem on a device can be read from a photo.
+    """
+    import traceback
+    lines = []
+
+    def failed(step, exc):
+        frame = traceback.extract_tb(exc.__traceback__)[-1]
+        lines.append("%s: %s %s (%s:%d)" % (step, type(exc).__name__, str(exc)[:90],
+                                            os.path.basename(frame.filename), frame.lineno))
+
+    try:
+        text = fetcher._download(catalog.playlist_url("countries", country))
+    except Exception as exc:
+        failed("download", exc)
+        return lines
+    count = text.count("#EXTINF")
+    lines.append("download: %d bytes, %d channels in the text" % (len(text), count))
+    if not count:
+        lines.append("start of the answer: %r" % text[:70])
+        return lines
+    try:
+        channels = m3u.parse_m3u(text)
+        lines.append("parse: %d channels" % len(channels))
+        channels = filter_channels(channels, **(filters or {}))
+        lines.append("filters: %d channels" % len(channels))
+        channels = dedupe(channels)
+        lines.append("one stream per channel: %d" % len(channels))
+        tv = CountryTV.load(data_dir, country) if data_dir else None
+        lines.append("numbers/regions data: %s" % ("ok" if tv else "none"))
+        rows = numbered(channels, tv, None)
+        lines.append("numbered: %d" % len(list(rows)))
+    except Exception as exc:
+        failed("processing", exc)
+    return lines
+
+
+def last_errors(out_dir, limit=6):
+    """Errors of the last export (one per line), for the diagnostics screen."""
+    try:
+        with io.open(os.path.join(out_dir, "last_errors"), "r", encoding="utf-8") as handle:
+            return [line[:200] for line in handle.read().splitlines() if line.strip()][:limit]
+    except (IOError, OSError):
+        return []
 
 
 def last_export_time(out_dir):

@@ -379,6 +379,13 @@ class Plugin(object):
         for label, address in (("iptv-org.github.io", "https://iptv-org.github.io/iptv/countries/it.m3u"),
                                ("raw.githubusercontent.com", REPO_PROBE_URL)):
             lines.append("%s: %s" % (label, probe(address)))
+        lines.append("[B]Errori ultimo aggiornamento / last export errors:[/B]")
+        lines.extend(livetv.last_errors(self.tv_dir) or ["-"])
+        lines.append("[B]Prova passo-passo / step by step:[/B]")
+        try:
+            lines.extend(livetv.self_test(self.catalog, self.fetcher, "IT", self._filter_options(), self.data_dir))
+        except Exception as exc:
+            lines.append("self-test: %s %s" % (type(exc).__name__, exc))
         problems = pvrsetup.log_problems(os.path.join(xbmcvfs.translatePath("special://logpath"), "kodi.log"))
         lines.append("")
         lines.append("[B]Log (errori PVR / PVR errors):[/B]")
