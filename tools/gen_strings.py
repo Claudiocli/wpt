@@ -145,6 +145,12 @@ STRINGS = {
             "Numerazione italiana dei canali (1 Rai 1, 5 Canale 5...)"),
     30136: ("Use InputStream Adaptive in the TV section (try it if channels stall)",
             "Usa InputStream Adaptive nella sezione TV (provalo se i canali si bloccano)"),
+    30137: ("No channels could be downloaded, so the previous list was kept.[CR][CR]"
+            "Kodi cannot reach the sources (iptv-org, on GitHub). Check the internet connection. "
+            "If other apps work, try another DNS (for example 1.1.1.1) on the router or a VPN, then try again.",
+            "Non è stato possibile scaricare nessun canale, quindi è stata tenuta la lista precedente.[CR][CR]"
+            "Kodi non raggiunge le fonti (iptv-org, su GitHub). Controlla la connessione a internet. "
+            "Se le altre app funzionano, prova un altro DNS (per esempio 1.1.1.1) sul router oppure una VPN, poi riprova."),
 }
 
 HEADER = '''# Kodi Media Center language file

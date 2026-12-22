@@ -18,7 +18,7 @@ import xbmcvfs
 from .catalog import (IptvOrg, channels_in_group, filter_channels, flag_url,
                       group_names, search_channels)
 from . import livetv, localtv, pvrsetup
-from .fetcher import Fetcher, FetchError
+from .fetcher import Fetcher, FetchError, probe
 from .m3u import Channel, encode_headers, parse_m3u
 from .storage import ChannelList
 
@@ -36,6 +36,10 @@ def kodi_version():
         return int(xbmc.getInfoLabel("System.BuildVersion").split(".")[0])
     except (ValueError, IndexError):
         return 19
+
+
+REPO_PROBE_URL = ("https://raw.githubusercontent.com/Claudiocli/wpt/refs/heads/"
+                  "claude/kodi-world-tv-plugin-qbx91s/repo/addons.xml.md5")
 
 
 class Plugin(object):
@@ -371,6 +375,10 @@ class Plugin(object):
         lines.append("[B]InputStream Adaptive TV:[/B] %s (installed: %s)" % (
             self.setting_bool("tv_use_isa", False),
             bool(xbmc.getCondVisibility("System.HasAddon(inputstream.adaptive)"))))
+        lines.append("[B]Rete / Network:[/B]")
+        for label, address in (("iptv-org.github.io", "https://iptv-org.github.io/iptv/countries/it.m3u"),
+                               ("raw.githubusercontent.com", REPO_PROBE_URL)):
+            lines.append("%s: %s" % (label, probe(address)))
         problems = pvrsetup.log_problems(os.path.join(xbmcvfs.translatePath("special://logpath"), "kodi.log"))
         lines.append("")
         lines.append("[B]Log (errori PVR / PVR errors):[/B]")
@@ -593,7 +601,9 @@ class Plugin(object):
                 progress.close()
         log("Live TV export: %r" % result)
         if not silent:
-            if result.errors:
+            if result.channels == 0:
+                xbmcgui.Dialog().ok(self.addon.getAddonInfo("name"), self.tr(30137))
+            elif result.errors:
                 self.notify(self.tr(30035), xbmcgui.NOTIFICATION_WARNING, 5000)
             self.notify(self.tr(30030) % (result.channels, result.with_guide), time_ms=5000)
         return result

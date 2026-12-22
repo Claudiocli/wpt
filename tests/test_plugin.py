@@ -293,8 +293,10 @@ def test_diagnostics_screen(tmp_path, monkeypatch):
     monkeypatch.setattr(xbmc, "addons", {"pvr.iptvsimple": {"name": "IPTV Simple", "enabled": True,
                                                             "type": "xbmc.pvrclient"}})
     del xbmcgui.textviews[:]
+    monkeypatch.setattr(plugin_mod, "probe", lambda url: "Name or service not known" if "github.io" in url else "OK")
     run("?action=diagnostics")
     text = xbmcgui.textviews[-1][1]
+    assert "iptv-org.github.io: Name or service not known" in text and "raw.githubusercontent.com: OK" in text
     assert "pvr.iptvsimple: Failed to load playlist" in text and "unrelated" not in text
     assert "/x/channels.m3u" in text and "instance-settings-2.xml:[/B] {'ERROR'" in text
     assert "PVR attivi / enabled:[/B] pvr.iptvsimple" in text

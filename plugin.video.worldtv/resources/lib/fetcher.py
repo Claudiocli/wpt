@@ -166,3 +166,15 @@ class Fetcher(object):
         except (IOError, OSError):
             pass
         return text
+
+
+def probe(url, timeout=8, opener=None):
+    """'OK' when ``url`` answers, otherwise the reason (for the diagnostics screen)."""
+    opener = opener or urlopen
+    request = Request(url, headers={"User-Agent": "Kodi"}, method="HEAD")
+    try:
+        response = opener(request, timeout=timeout)
+        response.close()
+        return "OK"
+    except Exception as exc:  # the text is what matters here
+        return str(getattr(exc, "reason", None) or exc)[:80]

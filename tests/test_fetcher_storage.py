@@ -127,3 +127,12 @@ def test_useless_answers_are_not_kept(tmp_path):
         handle.write("")
     fresh = Fetcher(str(tmp_path), ttl_seconds=3600, opener=Opener(good))
     assert "#EXTINF" in fresh.get_text("https://x/old", validate=valid)
+
+
+def test_probe_reports_ok_or_the_reason():
+    from resources.lib.fetcher import probe
+    assert probe("https://x/y", opener=lambda request, timeout=None: FakeResponse(b"")) == "OK"
+
+    def refuse(request, timeout=None):
+        raise IOError("Network is unreachable")
+    assert probe("https://x/y", opener=refuse) == "Network is unreachable"

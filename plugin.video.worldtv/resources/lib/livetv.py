@@ -245,6 +245,13 @@ def build_m3u(rows, epg_ids, epg_url="", adaptive_kodi=None):
     return "\n".join(lines) + "\n"
 
 
+def _has_content(path):
+    try:
+        return os.path.getsize(path) > 200
+    except OSError:
+        return False
+
+
 def _write_text(path, text):
     tmp = path + ".tmp"
     with io.open(tmp, "w", encoding="utf-8") as handle:
@@ -369,6 +376,14 @@ def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_gro
             for number, channel in numbered(lineup.channels, number_data if numbering else None,
                                             region if numbering else None)]
 
+    m3u_path = os.path.join(out_dir, "channels.m3u")
+    if not rows and _has_content(m3u_path):
+        # Nothing could be downloaded (no internet, GitHub unreachable...): keep the
+        # lists that worked instead of replacing them with empty ones.
+        result.errors.append("no channels downloaded: the previous list was kept")
+        report(100, "")
+        return result
+
     # guide
     epg_ids, sources = {}, []
     for index, url in enumerate(epg_urls):
@@ -384,13 +399,15 @@ def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_gro
     guide_path = os.path.join(out_dir, "guide.xml")
     if sources:
         result.programmes = write_filtered_epg(sources, set(epg_ids.values()), guide_path)
+    elif _has_content(guide_path):
+        result.errors.append("guide not downloaded: the previous guide was kept")
     else:
         _write_text(guide_path, '<?xml version="1.0" encoding="UTF-8"?>\n<tv></tv>\n')
     result.with_guide = len(epg_ids)
 
     report(95, "channels.m3u")
     rows, epg_ids, _pinned = pin_variants(rows, epg_ids, fetcher)
-    _write_text(os.path.join(out_dir, "channels.m3u"), build_m3u(rows, epg_ids, adaptive_kodi=adaptive_kodi))
+    _write_text(m3u_path, build_m3u(rows, epg_ids, adaptive_kodi=adaptive_kodi))
     _write_text(os.path.join(out_dir, "last_export"), str(int(time.time())))
     report(100, "")
     return result

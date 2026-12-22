@@ -381,3 +381,27 @@ def test_dedupe_keeps_the_plain_channel_before_regional_feeds():
     assert names == ["Rai 3 (1080p)", "DeA Kids (576p)"]
     only_special = parse_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="X.it@Plus1",X +1\nhttps://e.org/x.m3u8\n')
     assert [c.name for c in localtv.dedupe(only_special)] == ["X +1"]   # still shown when it is all there is
+
+
+def test_export_keeps_previous_lists_when_nothing_downloads(tmp_path):
+    pages = {"https://iptv-org.github.io/iptv/countries/it.m3u": ITALY_M3U}
+    out = tmp_path / "tv"
+    fetcher = FakeFetcher(pages)
+    catalog = IptvOrg(fetcher, data_dir=DATA_DIR)
+    good = livetv.export(catalog, fetcher, str(out), ["IT"], data_dir=DATA_DIR, region="IT-78")
+    assert good.channels > 0
+    m3u_before = (out / "channels.m3u").read_text(encoding="utf-8")
+    guide_before = (out / "guide.xml").read_text(encoding="utf-8")
+    (out / "guide.xml").write_text(guide_before + "<!-- " + "x" * 300 + " -->", encoding="utf-8")
+    guide_before = (out / "guide.xml").read_text(encoding="utf-8")
+
+    offline = FakeFetcher({})               # nothing can be downloaded any more
+    bad = livetv.export(IptvOrg(offline, data_dir=DATA_DIR), offline, str(out), ["IT"], data_dir=DATA_DIR,
+                        region="IT-78")
+    assert bad.channels == 0 and bad.errors
+    assert (out / "channels.m3u").read_text(encoding="utf-8") == m3u_before
+    assert (out / "guide.xml").read_text(encoding="utf-8") == guide_before
+
+    fresh = tmp_path / "fresh"              # first run ever: an empty list is written
+    livetv.export(IptvOrg(offline, data_dir=DATA_DIR), offline, str(fresh), ["IT"], data_dir=DATA_DIR)
+    assert (fresh / "channels.m3u").read_text(encoding="utf-8").strip() == "#EXTM3U"

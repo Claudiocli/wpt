@@ -346,3 +346,7 @@ msgctxt "#30136"
 msgid "Use InputStream Adaptive in the TV section (try it if channels stall)"
 msgstr "Usa InputStream Adaptive nella sezione TV (provalo se i canali si bloccano)"
 
+msgctxt "#30137"
+msgid "No channels could be downloaded, so the previous list was kept.[CR][CR]Kodi cannot reach the sources (iptv-org, on GitHub). Check the internet connection. If other apps work, try another DNS (for example 1.1.1.1) on the router or a VPN, then try again."
+msgstr "Non è stato possibile scaricare nessun canale, quindi è stata tenuta la lista precedente.[CR][CR]Kodi non raggiunge le fonti (iptv-org, su GitHub). Controlla la connessione a internet. Se le altre app funzionano, prova un altro DNS (per esempio 1.1.1.1) sul router oppure una VPN, poi riprova."
+
