@@ -350,3 +350,23 @@ msgctxt "#30137"
 msgid "No channels could be downloaded, so the previous list was kept.[CR][CR]Kodi cannot reach the sources (iptv-org, on GitHub). Check the internet connection. If other apps work, try another DNS (for example 1.1.1.1) on the router or a VPN, then try again."
 msgstr "Non è stato possibile scaricare nessun canale, quindi è stata tenuta la lista precedente.[CR][CR]Kodi non raggiunge le fonti (iptv-org, su GitHub). Controlla la connessione a internet. Se le altre app funzionano, prova un altro DNS (per esempio 1.1.1.1) sul router oppure una VPN, poi riprova."
 
+msgctxt "#30138"
+msgid "On air now"
+msgstr "Ora in onda"
+
+msgctxt "#30139"
+msgid "No programme data yet.[CR][CR]Open Live TV (Kodi TV section) and set it up, then try again."
+msgstr "Nessun dato sui programmi.[CR][CR]Apri Live TV (sezione TV di Kodi), configurala e riprova."
+
+msgctxt "#30140"
+msgid "Now"
+msgstr "Adesso"
+
+msgctxt "#30141"
+msgid "Next"
+msgstr "Dopo"
+
+msgctxt "#30142"
+msgid "Guide not available"
+msgstr "Guida non disponibile"
+

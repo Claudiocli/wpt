@@ -27,7 +27,7 @@ from xml.sax.saxutils import quoteattr
 from .catalog import filter_channels
 
 from .keys import display_name, id_key, name_key  # noqa: F401  (re-exported)
-from . import m3u
+from . import m3u, onair
 from .m3u import Channel, encode_headers
 from .localtv import CountryTV, category_name, channel_key, dedupe, numbered
 
@@ -409,6 +409,10 @@ def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_gro
 
     report(95, "channels.m3u")
     rows, epg_ids, _pinned = pin_variants(rows, epg_ids, fetcher)
+    try:
+        onair.write_index(os.path.join(out_dir, "onair.json"), onair.build_index(rows, epg_ids, guide_path))
+    except Exception as exc:  # the "on air" screen is optional: never lose the channel list for it
+        result.errors.append("on air: %s" % exc)
     _write_text(m3u_path, build_m3u(rows, epg_ids, adaptive_kodi=adaptive_kodi))
     _write_text(os.path.join(out_dir, "last_export"), str(int(time.time())))
     _write_text(os.path.join(out_dir, "last_errors"), "\n".join(result.errors))

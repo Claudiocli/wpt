@@ -18,6 +18,7 @@ import xbmcvfs
 from .catalog import (IptvOrg, channels_in_group, filter_channels, flag_url,
                       group_names, search_channels)
 from . import livetv, localtv, pvrsetup
+from . import onair
 from .fetcher import Fetcher, FetchError, probe
 from .m3u import Channel, encode_headers, parse_m3u
 from .storage import ChannelList
@@ -167,6 +168,7 @@ class Plugin(object):
     # -- views ---------------------------------------------------------------------
     def root(self):
         menu = [
+            (30138, "onair", None),
             (30000, "countries", "flag"),
             (30001, "categories", None),
             (30002, "languages", None),
@@ -397,6 +399,38 @@ class Plugin(object):
         xbmcgui.Dialog().textviewer(self.tr(30052), "[CR]".join(lines))
         if self.handle >= 0:
             xbmcplugin.endOfDirectory(self.handle, succeeded=False)
+
+    # -- on air now ------------------------------------------------------------------
+    def onair_view(self):
+        index = onair.load_index(os.path.join(self.tv_dir, "onair.json"))
+        if not index or not index["channels"]:
+            xbmcgui.Dialog().ok(self.tr(30138), self.tr(30139))
+            return xbmcplugin.endOfDirectory(self.handle, succeeded=False)
+        now = int(time.time())
+        items = []
+        for entry in index["channels"]:
+            channel = Channel.from_dict(entry["channel"])
+            current, following = onair.now_next(entry.get("programmes") or [], now)
+            title = "[B]%s[/B]  %s" % (entry["number"], channel.name)
+            plot = []
+            if current:
+                done = onair.percent(current, now)
+                title += "   [COLOR yellow]%s %s[/COLOR]" % (onair.clock(current[0]), current[2])
+                plot.append("[B]%s[/B]  %s-%s  %s (%d%%)" % (self.tr(30140), onair.clock(current[0]),
+                                                            onair.clock(current[1]), current[2], done))
+                if current[3]:
+                    plot.append(current[3])
+            elif following is None:
+                title += "   [COLOR gray]%s[/COLOR]" % self.tr(30142)
+                plot.append(self.tr(30142))
+            if following:
+                if not current:
+                    title += "   [COLOR gray]%s %s[/COLOR]" % (onair.clock(following[0]), following[2])
+                plot.append("[B]%s[/B]  %s  %s" % (self.tr(30141), onair.clock(following[0]), following[2]))
+            url, item, is_folder = self.channel_item(channel, label=title)
+            self._set_info(item, channel.name, "[CR]".join(plot))
+            items.append((url, item, is_folder))
+        self.end(items, content="videos", sort=False, cache=False)
 
     # -- favourites / recent -----------------------------------------------------
     def favourites_view(self):
@@ -742,6 +776,7 @@ class Plugin(object):
             "settings": self.settings,
             "tv_setup": self.tv_setup,
             "diagnostics": self.diagnostics,
+            "onair": self.onair_view,
             "regions": self.regions,
             "region_list": self.region_list,
             "choose_region": self.choose_region,

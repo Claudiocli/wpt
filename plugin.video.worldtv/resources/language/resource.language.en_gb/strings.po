@@ -350,3 +350,23 @@ msgctxt "#30137"
 msgid "No channels could be downloaded, so the previous list was kept.[CR][CR]Kodi cannot reach the sources (iptv-org, on GitHub). Check the internet connection. If other apps work, try another DNS (for example 1.1.1.1) on the router or a VPN, then try again."
 msgstr ""
 
+msgctxt "#30138"
+msgid "On air now"
+msgstr ""
+
+msgctxt "#30139"
+msgid "No programme data yet.[CR][CR]Open Live TV (Kodi TV section) and set it up, then try again."
+msgstr ""
+
+msgctxt "#30140"
+msgid "Now"
+msgstr ""
+
+msgctxt "#30141"
+msgid "Next"
+msgstr ""
+
+msgctxt "#30142"
+msgid "Guide not available"
+msgstr ""
+

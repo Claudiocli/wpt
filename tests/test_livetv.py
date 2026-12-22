@@ -78,6 +78,10 @@ def test_export_with_gzip_guide(tmp_path):
     fav = [c for c in m3u if c.name == "My fav"][0]
     assert fav.groups == ["Favourites"]
 
+    from resources.lib import onair
+    index = onair.load_index(str(out / "onair.json"))
+    assert [c["number"] for c in index["channels"]][0] == 1 and len(index["channels"]) == 6
+
     xml = (out / "guide.xml").read_text(encoding="utf-8")
     assert "Skip me" not in xml and "Other.it" not in xml
     assert "Telegiornale &amp; meteo" in xml

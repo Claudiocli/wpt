@@ -1,6 +1,7 @@
 """Drive the whole plugin through the fake Kodi modules."""
 import json
 import os
+import time
 from urllib.parse import parse_qsl, urlparse
 
 import pytest
@@ -57,7 +58,7 @@ def labels():
 def test_root_menu():
     d = run()
     assert d["succeeded"] is True
-    assert labels() == ["#30000", "#30001", "#30002", "#30003", "#30006", "#30004", "#30005", "#30028", "#30052", "#30007"]
+    assert labels() == ["#30138", "#30000", "#30001", "#30002", "#30003", "#30006", "#30004", "#30005", "#30028", "#30052", "#30007"]
 
 
 def test_countries_use_bundled_fallback_with_flags():
@@ -312,3 +313,26 @@ def test_tv_inputstream_adaptive_is_optional_and_off_by_default():
     assert 'msgctxt "#%s"' % block.group(1) in po
     src = open(os.path.join(root, "lib", "plugin.py"), encoding="utf-8").read()
     assert 'setting_bool("tv_use_isa", False)' in src
+
+
+def test_on_air_screen(tmp_path):
+    from resources.lib import onair
+    tv = os.path.join(xbmcaddon.info["profile"], "tv")
+    os.makedirs(tv)
+    now = int(time.time())
+    channel = {"name": "Rai 1", "url": "http://r/1.m3u8"}
+    index = {"generated": now, "channels": [
+        {"number": 1, "name": "Rai 1", "channel": channel,
+         "programmes": [[now - 600, now + 600, "News", "Details"], [now + 600, now + 3600, "Film", ""]]},
+        {"number": 10, "name": "Local", "channel": {"name": "Local", "url": "http://l/1.m3u8"}, "programmes": []}]}
+    onair.write_index(os.path.join(tv, "onair.json"), index)
+    d = run("?action=onair")
+    assert d["succeeded"] is True and len(d["items"]) == 2
+    first, second = (item for _, item, _ in d["items"])
+    assert "News" in first.label and "[B]1[/B]" in first.label
+    assert "#30142" in second.label                                 # guide not available
+    assert os.path.isfile(os.path.join(tv, "onair.json"))
+
+    os.remove(os.path.join(tv, "onair.json"))
+    d = run("?action=onair")
+    assert d["succeeded"] is False

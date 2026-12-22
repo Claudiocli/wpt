@@ -151,6 +151,14 @@ STRINGS = {
             "Non è stato possibile scaricare nessun canale, quindi è stata tenuta la lista precedente.[CR][CR]"
             "Kodi non raggiunge le fonti (iptv-org, su GitHub). Controlla la connessione a internet. "
             "Se le altre app funzionano, prova un altro DNS (per esempio 1.1.1.1) sul router oppure una VPN, poi riprova."),
+    30138: ("On air now", "Ora in onda"),
+    30139: ("No programme data yet.[CR][CR]Open Live TV (Kodi TV section) and set it up, "
+            "then try again.",
+            "Nessun dato sui programmi.[CR][CR]Apri Live TV (sezione TV di Kodi), configurala "
+            "e riprova."),
+    30140: ("Now", "Adesso"),
+    30141: ("Next", "Dopo"),
+    30142: ("Guide not available", "Guida non disponibile"),
 }
 
 HEADER = '''# Kodi Media Center language file
