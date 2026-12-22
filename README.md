@@ -104,6 +104,16 @@ The guide ids are the same as the playlists' `tvg-id`, so channels are matched e
 
 In the TV section, HLS/DASH channels are played through **InputStream Adaptive** when it is installed, which handles unstable streams better than Kodi's default player.
 
+## Daily check (GitHub Actions)
+
+`.github/workflows/health.yml` runs every day (and on demand from **Actions → Daily check → Run workflow**) and tests what the add-on depends on:
+
+- the Italian national channels (1-64): the link the add-on would use must answer, list video segments and really show pictures when ffmpeg plays it for 5 seconds;
+- the TV guide on the `epg` branch: enough programmes, and at least 24 hours still ahead;
+- the Kodi repository: `addons.xml`, the ZIP and its SHA-256, and that the published version is the one in the code.
+
+The result is the run's summary page. If something that matters is broken (a main channel, the guide or the repository), the run fails (GitHub e-mails you) and **one issue** "Daily check: problems found" is opened and kept up to date; it is closed automatically when everything works again. A channel refused with 403 from the check server (outside Italy) is shown as "blocked", probably geo-blocked, and is not counted as broken. Details and limits: `tools/check_health.py`.
+
 ## Protection and security
 
 - **Pay-TV channels hidden**: channels named after pay services (Sky, DAZN, beIN, Canal+, HBO, Eurosport, ...) are hidden by default, also in personal playlists and in the TV section: a free link to them is almost always pirated. Exception: Sky TG24, which is free in Italy. The list is `PAID_PATTERNS` in `resources/lib/catalog.py`.

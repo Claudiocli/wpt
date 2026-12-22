@@ -141,6 +141,16 @@ Nella sezione TV i canali HLS/DASH vengono riprodotti con **InputStream Adaptive
 - Controllo automatico dei link non funzionanti
 - GitHub Action che ricostruisce `repo/` automaticamente a ogni push
 
+## Verifica giornaliera (GitHub Actions)
+
+`.github/workflows/health.yml` parte ogni giorno (e a richiesta da **Actions → Daily check → Run workflow**) e controlla ciò da cui dipende l'add-on:
+
+- i canali nazionali italiani (1-64): il link usato dall'add-on deve rispondere, avere segmenti video e mostrare davvero immagini quando ffmpeg lo riproduce per 5 secondi;
+- la guida TV nel branch `epg`: abbastanza programmi e almeno 24 ore ancora davanti;
+- il repository Kodi: `addons.xml`, lo ZIP con il suo SHA-256, e che la versione pubblicata sia quella del codice.
+
+Il risultato è nella pagina di riepilogo dell'esecuzione. Se qualcosa di importante non va (un canale principale, la guida o il repository), l'esecuzione risulta fallita (GitHub ti scrive per email) e viene aperta e tenuta aggiornata **una sola issue** "Daily check: problems found", che si chiude da sola quando torna tutto a posto. Un canale rifiutato con 403 dal server di controllo (fuori dall'Italia) è segnato "bloccato", probabilmente per area geografica, e non conta come guasto. Dettagli e limiti: `tools/check_health.py`.
+
 ## Protezione e sicurezza
 
 - **Canali a pagamento nascosti**: i canali con nomi di servizi a pagamento (Sky, DAZN, beIN, Canal+, HBO, Eurosport, ...) sono nascosti di default, anche nelle playlist personali e nella sezione TV: un link gratuito a questi canali è quasi sempre pirata. Eccezione: Sky TG24, gratuito in Italia. Elenco in `PAID_PATTERNS` (`resources/lib/catalog.py`).

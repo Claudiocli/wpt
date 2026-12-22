@@ -2,11 +2,13 @@
 import gzip  # noqa: F401
 import os
 import sys
+import time
 
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import check_guide  # noqa: E402
+import check_health  # noqa: E402
 import gen_epg_channels  # noqa: E402
 import merge_guides  # noqa: E402
 
@@ -77,3 +79,37 @@ def test_merge_guides(tmp_path):
     assert merge_guides.merge([str(one), str(two), str(tmp_path / "missing.xml")], str(out)) == (2, 2)
     assert check_guide.stats(str(out)) == (2, 2, 2)
     assert 'start="9"' not in out.read_text()   # "a" already came from the first guide
+
+
+def test_check_health_selection_verdict_and_guide():
+    import check_health as h
+    text = ('#EXTM3U\n#EXTINF:-1 tvg-id="Rai1.it@HD",Rai 1 HD (1080p)\nhttps://a.example.org/r1.m3u8\n'
+            '#EXTINF:-1 tvg-id="Canale5.it@HD",Canale 5 HD\nhttps://b.example.org/c5.m3u8\n'
+            '#EXTINF:-1 tvg-id="Telefoo.it@SD",Telefoo\nhttps://c.example.org/t.m3u8\n')
+    assert [(n, c.name) for n, c in h.national_channels(text)] == [(1, "Rai 1 HD (1080p)"), (5, "Canale 5 HD")]
+
+    media = "#EXTM3U\n#EXTINF:2,\nseg1.ts\n#EXTINF:2,\nseg2.ts\n"
+    master = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nlow.m3u8\n"
+    pages = {"https://x.org/m.m3u8": master, "https://x.org/low.m3u8": media}
+    state, detail = h.check_stream("https://x.org/m.m3u8", get_text=pages.__getitem__,
+                                   get_bytes=lambda url, limit=None: b"\x47" * 10)
+    assert state == h.OK and "2 segments" in detail
+    assert h.check_stream("https://x.org/m.m3u8", get_text=lambda u: "<html>")[0] == h.BROKEN
+
+    def refused(url):
+        raise h.Blocked("HTTP 403")
+    assert h.check_stream("https://x.org/m.m3u8", get_text=refused)[0] == h.BLOCKED
+
+    row = lambda n, s: {"number": n, "name": "ch%d" % n, "state": s, "detail": ""}  # noqa: E731
+    fine = (h.OK, "")
+    assert h.verdict([row(1, h.OK), row(5, h.BLOCKED), row(8, h.BROKEN)], fine, fine) == []   # TV8 known, 5 geo
+    assert h.verdict([row(1, h.OK), row(5, h.BROKEN)], fine, fine)                            # critical channel
+    assert h.verdict([row(1, h.OK)], (h.BROKEN, "empty"), fine)
+    assert h.verdict([row(1, h.OK)], fine, (h.BROKEN, "bad sha"))
+
+    now = 1800000000
+    stop = lambda t: time.strftime("%Y%m%d%H%M%S +0000", time.gmtime(t))  # noqa: E731
+    xml = ('<tv><programme channel="a" start="x" stop="%s"/><programme channel="b" start="x" stop="%s"/></tv>'
+           % (stop(now + 3600), stop(now + 48 * 3600))).encode()
+    filled, count, hours = h.guide_report(xml, now=now)
+    assert (filled, count) == (2, 2) and 47 < hours < 49

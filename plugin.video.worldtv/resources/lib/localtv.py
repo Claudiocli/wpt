@@ -63,11 +63,22 @@ def _trust(channel):
     return (not _IP_HOST_RE.match(host), channel.url.lower().startswith("https://"))
 
 
+_PLAIN_FEEDS = ("", "sd", "hd", "fhd", "uhd", "4k")
+
+
+def _plain_feed(channel):
+    """False for alternative feeds that share a channel's id: Rai3.it@BISFJK,
+    Rai3.it@FriuliVeneziaGiulia (regional news), DeAKids.it@Plus1 (time shift)."""
+    feed = channel.tvg_id.split("@", 1)[1].lower() if "@" in channel.tvg_id else ""
+    return feed in _PLAIN_FEEDS
+
+
 def _quality(channel):
     match = _RESOLUTION_RE.search(channel.name)
     resolution = int(match.group(1)) if match else 0
-    # 24/7 first, then a real host over a bare IP, https, not geo-blocked, then resolution
-    return (not channel.not_247,) + _trust(channel) + (not channel.geo_blocked, resolution)
+    # 24/7 first, the plain channel before its regional/time-shifted feeds, then a real
+    # host over a bare IP, https, not geo-blocked, then resolution
+    return (not channel.not_247, _plain_feed(channel)) + _trust(channel) + (not channel.geo_blocked, resolution)
 
 
 def dedupe(channels):

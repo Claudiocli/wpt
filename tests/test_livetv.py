@@ -360,3 +360,24 @@ def test_pin_variants_only_for_listed_hosts_and_never_worse():
     assert ids[new_rows[0][1].url] == "Canale5.it@HD"          # guide id follows the new link
     assert new_rows[1][1].url == other_url and new_rows[2][1].url.endswith("/b.m3u8")
     assert master_url == rows[0][1].url                         # input untouched
+
+
+def test_dedupe_keeps_the_plain_channel_before_regional_feeds():
+    from resources.lib import localtv
+    text = (
+        '#EXTM3U\n'
+        '#EXTINF:-1 tvg-id="Rai3.it@BISFJK",Rai 3 BIS FJK (408p)\n'
+        'https://tgrfriulibis-live.akamaized.net/hls/playlist.m3u8\n'
+        '#EXTINF:-1 tvg-id="Rai3.it@HD",Rai 3 (1080p)\n'
+        'http://team-tv.co:81/rai3/index.m3u8\n'
+        '#EXTINF:-1 tvg-id="Rai3.it@FriuliVeneziaGiulia",Rai 3 Friuli Venezia Giulia (408p)\n'
+        'https://tgrfriuli-live.akamaized.net/hls/playlist.m3u8\n'
+        '#EXTINF:-1 tvg-id="DeAKids.it@Plus1",DeA Kids +1 (720p)\n'
+        'https://example.org/deakids-plus1.m3u8\n'
+        '#EXTINF:-1 tvg-id="DeAKids.it@SD",DeA Kids (576p)\n'
+        'https://example.org/deakids.m3u8\n'
+    )
+    names = [c.name for c in localtv.dedupe(parse_m3u(text))]
+    assert names == ["Rai 3 (1080p)", "DeA Kids (576p)"]
+    only_special = parse_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="X.it@Plus1",X +1\nhttps://e.org/x.m3u8\n')
+    assert [c.name for c in localtv.dedupe(only_special)] == ["X +1"]   # still shown when it is all there is

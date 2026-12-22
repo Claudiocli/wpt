@@ -1,0 +1,66 @@
+# Daily health check of World TV: national channels, TV guide and the Kodi
+# repository (see tools/check_health.py). When something is broken the run
+# fails (GitHub e-mails you) and ONE issue "Daily check: problems found" is
+# opened or updated; when everything is fine again it is closed.
+name: Daily check
+
+on:
+  schedule:
+    - cron: "41 5 * * *"   # every day at 05:41 UTC
+  workflow_dispatch:         # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout World TV
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg (plays each channel for a few seconds)
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - name: Check channels, guide and repository
+        id: check
+        run: |
+          set +e
+          python3 tools/check_health.py --decode --report report.md --json result.json
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CODE: ${{ steps.check.outputs.code }}
+        run: |
+          title="Daily check: problems found"
+          number=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=health&per_page=1" --jq '.[0].number // empty')
+          if [ "$CODE" != "0" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/labels" -f name=health -f color=d93f0b >/dev/null 2>&1 || true
+            body="$(cat report.md)
+
+          Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            if [ -n "$number" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$number" -f body="$body" >/dev/null
+            else
+              gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="$title" -f body="$body" -f "labels[]=health" >/dev/null
+            fi
+          elif [ -n "$number" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$number/comments" -f body="All checks pass again ✅" >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$number" -f state=closed >/dev/null
+          fi
+
+      - name: Fail the run when something is broken
+        if: steps.check.outputs.code != '0'
+        run: |
+          echo "::error::Problems found, see the summary of this run"
+          exit 1
