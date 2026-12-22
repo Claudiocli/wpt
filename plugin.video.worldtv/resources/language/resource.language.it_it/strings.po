@@ -390,3 +390,27 @@ msgctxt "#30147"
 msgid "OK: WATCH"
 msgstr "OK: GUARDA"
 
+msgctxt "#30148"
+msgid "Full debug log (to find problems; turn off when done)"
+msgstr "Log di debug completo (per trovare problemi; spegni dopo l'uso)"
+
+msgctxt "#30149"
+msgid "Show the debug log"
+msgstr "Mostra il log di debug"
+
+msgctxt "#30150"
+msgid "Clear the debug log"
+msgstr "Cancella il log di debug"
+
+msgctxt "#30151"
+msgid "Debug log cleared"
+msgstr "Log di debug cancellato"
+
+msgctxt "#30152"
+msgid "The debug log is empty.[CR][CR]Turn on \"Full debug log\" in the settings, repeat what did not work, then open the log again."
+msgstr "Il log di debug è vuoto.[CR][CR]Attiva \"Log di debug completo\" nelle impostazioni, ripeti ciò che non funzionava e riapri il log."
+
+msgctxt "#30153"
+msgid "More details are in the debug log (turn it on in the settings)."
+msgstr "Altri dettagli sono nel log di debug (attivalo nelle impostazioni)."
+

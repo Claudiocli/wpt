@@ -166,3 +166,7 @@ Le due opzioni di filtro si trovano in *Impostazioni → Generale → Protezione
 L'add-on elenca solo link pubblicati da terzi (iptv-org raccoglie stream liberamente accessibili). La disponibilità dipende dalle emittenti e alcuni canali possono essere visibili solo in certi Paesi. Usa playlist personali solo se hai il diritto di accedere a quei contenuti.
 
 Licenza: **GPL-2.0-or-later**, la stessa di Kodi (vedi `LICENSE`). Il software è fornito senza alcuna garanzia.
+
+## Log di debug
+
+Se qualcosa non funziona, apri le impostazioni dell'add-on, attiva **Log di debug completo**, ripeti ciò che non andava e premi **Mostra il log di debug** (oppure apri *Diagnostica*, che mostra dimensione e percorso). Il log è il file `debug.log` nella cartella dati dell'add-on (`userdata/addon_data/plugin.video.worldtv/`) ed è copiato anche in `kodi.log`. Password e token negli indirizzi sono nascosti, gli indirizzi dei canali no: rileggilo prima di pubblicarlo in una issue. Spegnilo quando hai finito.

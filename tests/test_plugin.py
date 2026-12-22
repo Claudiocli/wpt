@@ -363,3 +363,37 @@ def test_teletext_window(tmp_path):
     os.remove(os.path.join(tv, "onair.json"))
     d = run("?action=teletext")
     assert d["succeeded"] is False and len(xbmcgui.windows) == 2   # no data: no new window
+
+
+def test_debug_log_setting_and_failures(tmp_path, monkeypatch):
+    from resources.lib import debuglog
+    path = os.path.join(xbmcaddon.info["profile"], "debug.log")
+    run("?action=root")
+    assert not os.path.exists(path)                                   # off by default
+    xbmcaddon.settings["debug_log"] = True
+    monkeypatch.setattr(plugin_mod.Plugin, "root", lambda self: 1 / 0)
+    d = run("?action=root")
+    text = open(path, encoding="utf-8").read()
+    assert "action=root" in text and "ZeroDivisionError" in text and d["succeeded"] is False
+    run("?action=debug_view")
+    assert xbmcgui.textviews and "ZeroDivisionError" in xbmcgui.textviews[-1][1]
+    run("?action=debug_clear")
+    assert not os.path.exists(path)
+    xbmcaddon.settings["debug_log"] = False
+    debuglog.configure(None, False)
+
+
+def test_teletext_window_failure_is_reported(tmp_path, monkeypatch):
+    from resources.lib import onair, teletext_ui
+    tv = os.path.join(xbmcaddon.info["profile"], "tv")
+    os.makedirs(tv)
+    now = int(time.time())
+    onair.write_index(os.path.join(tv, "onair.json"), {"generated": now, "channels": [
+        {"number": 1, "name": "A", "channel": {"name": "A", "url": "http://a"}, "programmes": []}]})
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("no skin")
+    monkeypatch.setattr(teletext_ui, "TeletextWindow", broken)
+    del xbmcgui.oks[:]
+    d = run("?action=teletext")
+    assert d["succeeded"] is False and any("no skin" in m for m in xbmcgui.oks)

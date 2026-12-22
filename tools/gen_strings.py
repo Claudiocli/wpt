@@ -164,6 +164,16 @@ STRINGS = {
     30145: ("PAGE >", "PAGINA >"),
     30146: ("UP/DOWN: CHOOSE", "SU/GIU: SCEGLI"),
     30147: ("OK: WATCH", "OK: GUARDA"),
+    30148: ("Full debug log (to find problems; turn off when done)", "Log di debug completo (per trovare problemi; spegni dopo l'uso)"),
+    30149: ("Show the debug log", "Mostra il log di debug"),
+    30150: ("Clear the debug log", "Cancella il log di debug"),
+    30151: ("Debug log cleared", "Log di debug cancellato"),
+    30152: ("The debug log is empty.[CR][CR]Turn on \"Full debug log\" in the settings, repeat what "
+            "did not work, then open the log again.",
+            "Il log di debug è vuoto.[CR][CR]Attiva \"Log di debug completo\" nelle impostazioni, "
+            "ripeti ciò che non funzionava e riapri il log."),
+    30153: ("More details are in the debug log (turn it on in the settings).",
+            "Altri dettagli sono nel log di debug (attivalo nelle impostazioni)."),
 }
 
 HEADER = '''# Kodi Media Center language file

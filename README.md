@@ -177,3 +177,7 @@ python3 -m pytest -q
 The add-on only lists links published by third parties (iptv-org collects freely accessible streams). Availability depends on the broadcasters, and some channels can only be watched in certain countries. Only use personal playlists if you have the right to access that content.
 
 Licence: **GPL-2.0-or-later**, the same as Kodi (see `LICENSE`). The software is provided without any warranty.
+
+## Debug log
+
+If something does not work, open the add-on settings, turn on **Full debug log**, repeat what failed, then press **Show the debug log** (or open *Diagnostics*, which shows its size and path). The log is saved as `debug.log` in the add-on's data folder (`userdata/addon_data/plugin.video.worldtv/`) and mirrored to `kodi.log`. Passwords and tokens in addresses are hidden, but channel addresses are not: look through it before posting it in an issue. Turn it off when done.

@@ -59,6 +59,23 @@
                     <default>true</default>
                     <control type="toggle"/>
                 </setting>
+                <setting id="debug_log" type="boolean" label="30148" help="">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="debug_view" type="action" label="30149" help="">
+                    <level>0</level>
+                    <data>RunPlugin(plugin://plugin.video.worldtv/?action=debug_view)</data>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="button" format="action"><close>true</close></control>
+                </setting>
+                <setting id="debug_clear" type="action" label="30150" help="">
+                    <level>0</level>
+                    <data>RunPlugin(plugin://plugin.video.worldtv/?action=debug_clear)</data>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="button" format="action"><close>true</close></control>
+                </setting>
                 <setting id="user_agent" type="string" label="30109" help="">
                     <level>2</level>
                     <default/>

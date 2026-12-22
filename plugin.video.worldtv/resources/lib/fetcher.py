@@ -14,6 +14,8 @@ import os
 import time
 from urllib.request import Request, urlopen
 
+from . import debuglog
+
 DEFAULT_USER_AGENT = "Mozilla/5.0 (Kodi; plugin.video.worldtv)"
 
 # Safety limits: a broken or malicious source must not fill the memory or
@@ -96,7 +98,14 @@ class Fetcher(object):
         return data
 
     def _download(self, url):
-        data = self._download_bytes(url)
+        started = time.time()
+        try:
+            data = self._download_bytes(url)
+        except Exception as exc:
+            debuglog.debug("download FAILED %s after %.1fs: %s: %s" % (url, time.time() - started,
+                                                                        type(exc).__name__, exc))
+            raise
+        debuglog.debug("download %s -> %d bytes in %.1fs" % (url, len(data), time.time() - started))
         if data[:2] == b"\x1f\x8b":
             data = gunzip_limited(data)
         return data.decode("utf-8", errors="replace")
@@ -116,7 +125,9 @@ class Fetcher(object):
             return path
         try:
             data = self._download_bytes(url)
+            debuglog.debug("download file %s -> %d bytes" % (url, len(data)))
         except Exception as exc:
+            debuglog.debug("download file %s FAILED: %s: %s" % (url, type(exc).__name__, exc))
             if has_cache:
                 return path
             raise FetchError("Cannot download %s: %s" % (url, exc))
@@ -147,6 +158,7 @@ class Fetcher(object):
         if has_cache and ttl > 0 and time.time() - os.path.getmtime(path) < ttl:
             cached = self._read_cache(path)
             if validate is None or validate(cached):
+                debuglog.debug("cache hit %s (%d bytes)" % (url, len(cached)))
                 return cached
             # a bad answer was cached earlier (empty list, error page): ignore it
 
@@ -155,6 +167,7 @@ class Fetcher(object):
             if validate is not None and not validate(text):
                 raise FetchError("unexpected content (%d bytes)" % len(text))
         except Exception as exc:  # network errors of any kind, or a useless answer
+            debuglog.debug("get_text %s failed (%s), old copy %s" % (url, exc, "used" if has_cache else "none"))
             if has_cache:
                 cached = self._read_cache(path)
                 if validate is None or validate(cached):

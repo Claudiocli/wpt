@@ -18,7 +18,7 @@ import xbmcvfs
 from .catalog import (IptvOrg, channels_in_group, filter_channels, flag_url,
                       group_names, search_channels)
 from . import livetv, localtv, pvrsetup
-from . import onair, teletext_ui
+from . import debuglog, onair, teletext_ui
 from .fetcher import Fetcher, FetchError, probe
 from .m3u import Channel, encode_headers, parse_m3u
 from .storage import ChannelList
@@ -29,7 +29,7 @@ SEARCH_HISTORY_LIMIT = 15
 
 
 def log(message, level=xbmc.LOGINFO):
-    xbmc.log("[plugin.video.worldtv] %s" % message, level)
+    debuglog.write(message, level)
 
 
 def kodi_version():
@@ -55,6 +55,11 @@ class Plugin(object):
         self.profile = xbmcvfs.translatePath(self.addon.getAddonInfo("profile"))
         self.icon = os.path.join(self.addon_path, "resources", "media", "icon.png")
         self.fanart = os.path.join(self.addon_path, "resources", "media", "fanart.jpg")
+        self.debug_path = os.path.join(self.profile, "debug.log")
+        debuglog.configure(self.debug_path, self.setting_bool("debug_log", False))
+        debuglog.debug("--- %s action=%s params=%s | Kodi %s | World TV %s" % (
+            self.base_url, self.params.get("action", "root"), self.params,
+            xbmc.getInfoLabel("System.BuildVersion"), self.addon.getAddonInfo("version")))
 
         self.fetcher = Fetcher(
             cache_dir=os.path.join(self.profile, "cache"),
@@ -356,6 +361,8 @@ class Plugin(object):
             lines.append("[B]PVR attivi / enabled:[/B] %s" % (", ".join(i for i, _ in clients) or "-"))
         except Exception as exc:
             lines.append("PVR: %s" % exc)
+        lines.append("[B]Debug log:[/B] %s, %d KB (%s)" % ("ON" if debuglog.enabled() else "OFF",
+                                                       debuglog.size(self.debug_path) // 1024, self.debug_path))
         lines.append("[B]IPTV Simple installato / installed:[/B] %s" % bool(
             xbmc.getCondVisibility("System.HasAddon(%s)" % pvrsetup.PVR_ID)))
         configs = pvrsetup.read_instance_settings(self.pvr_data_dir)
@@ -441,7 +448,9 @@ class Plugin(object):
         self.end(items, content="videos", sort=False, cache=False)
 
     def teletext_view(self):
-        index = onair.load_index(os.path.join(self.tv_dir, "onair.json"))
+        path = os.path.join(self.tv_dir, "onair.json")
+        index = onair.load_index(path)
+        debuglog.debug("teletext: index %s, %s channels" % (path, len(index["channels"]) if index else "no"))
         if not index or not index["channels"]:
             xbmcgui.Dialog().ok(self.tr(30138), self.tr(30139))
             return xbmcplugin.endOfDirectory(self.handle, succeeded=False)
@@ -451,11 +460,30 @@ class Plugin(object):
             xbmc.executebuiltin("PlayMedia(%s)" % self.url_for("play", ch=payload))
 
         footer = [self.tr(code) for code in (30144, 30145, 30146, 30147)]
-        window = teletext_ui.TeletextWindow(index["channels"], play, teletext_ui.texture_path(self.addon_path),
-                                            self.tr(30138).upper(), footer)
-        window.doModal()
-        del window
+        texture = teletext_ui.texture_path(self.addon_path)
+        debuglog.debug("teletext: texture %s exists=%s" % (texture, os.path.isfile(texture)))
+        try:
+            window = teletext_ui.TeletextWindow(index["channels"], play, texture, self.tr(30138).upper(), footer)
+            debuglog.debug("teletext: window built, opening")
+            window.doModal()
+            debuglog.debug("teletext: window closed")
+            del window
+        except Exception as exc:
+            debuglog.exception("teletext window failed: %s" % exc)
+            xbmcgui.Dialog().ok(self.tr(30143), "%s[CR]%s" % (exc, self.tr(30153)))
         xbmcplugin.endOfDirectory(self.handle, succeeded=False)
+
+    # -- debug log ----------------------------------------------------------------------
+    def debug_view(self):
+        lines = debuglog.tail(self.debug_path, 300)
+        if not lines:
+            xbmcgui.Dialog().ok(self.tr(30149), self.tr(30152))
+        else:
+            xbmcgui.Dialog().textviewer("%s (%s)" % (self.tr(30149), self.debug_path), "\n".join(lines))
+
+    def debug_clear(self):
+        debuglog.clear(self.debug_path)
+        self.notify(self.tr(30151))
 
     # -- favourites / recent -----------------------------------------------------
     def favourites_view(self):
@@ -802,6 +830,8 @@ class Plugin(object):
             "tv_setup": self.tv_setup,
             "diagnostics": self.diagnostics,
             "onair": self.onair_view,
+            "debug_view": self.debug_view,
+            "debug_clear": self.debug_clear,
             "teletext": self.teletext_view,
             "regions": self.regions,
             "region_list": self.region_list,
@@ -814,7 +844,15 @@ class Plugin(object):
         if handler is None:
             log("Unknown action %r" % action, xbmc.LOGERROR)
             return self.fail(self.tr(30014))
-        return handler()
+        try:
+            return handler()
+        except Exception as exc:  # leave a traceback in the log instead of a silent failure
+            debuglog.exception("Action %r failed: %s" % (action, exc))
+            self.notify("%s: %s" % (self.tr(30015), exc), xbmcgui.NOTIFICATION_ERROR, 6000)
+            try:
+                xbmcplugin.endOfDirectory(self.handle, succeeded=False)
+            except Exception:
+                pass
 
     def _list_all_ungrouped(self, action):
         try:

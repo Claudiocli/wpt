@@ -10,7 +10,7 @@ import time
 
 import xbmcgui
 
-from . import teletext
+from . import debuglog, teletext
 
 BLACK, WHITE, YELLOW, CYAN = "FF000000", "FFFFFFFF", "FFFFFF00", "FF00FFFF"
 GREEN, RED, BLUE = "FF00FF00", "FFFF0000", "FF0000FF"
@@ -29,6 +29,7 @@ class TeletextWindow(xbmcgui.Window):
 
     def __init__(self, entries, on_play, texture, title, footer):
         super(TeletextWindow, self).__init__()
+        debuglog.debug("teletext_ui: building window for %d channels" % len(entries))
         self.entries, self.on_play = entries, on_play
         self.page, self.row = 0, 0
         self.now = int(time.time())
@@ -58,6 +59,7 @@ class TeletextWindow(xbmcgui.Window):
             box(x, 664, 300, 40, color)
             label(x, 668, 300, text, BLACK, align=2)
         self.draw()
+        debuglog.debug("teletext_ui: %d controls added" % len(self.controls if hasattr(self, "controls") else []))
 
     def draw(self):
         rows = teletext.rows_for_page(self.entries, self.page, self.now)
@@ -71,11 +73,13 @@ class TeletextWindow(xbmcgui.Window):
 
     def onAction(self, action):
         action_id = action.getId()
+        debuglog.debug("teletext_ui: action %s (page %s row %s)" % (action_id, self.page, self.row))
         if action_id in CLOSE:
             return self.close()
         if action_id == xbmcgui.ACTION_SELECT_ITEM:
             rows = teletext.rows_for_page(self.entries, self.page, self.now)
             if rows:
+                debuglog.debug("teletext_ui: play %s" % rows[self.row]["entry"].get("name"))
                 self.close()
                 self.on_play(rows[self.row]["entry"])
             return
