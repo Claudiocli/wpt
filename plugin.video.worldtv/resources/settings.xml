@@ -164,6 +164,11 @@
                     <default>true</default>
                     <control type="toggle"/>
                 </setting>
+                <setting id="tv_use_isa" type="boolean" label="30136" help="">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"/>
+                </setting>
                 <setting id="tv_choose_genres" type="action" label="30049" help="">
                     <level>0</level>
                     <data>RunPlugin(plugin://plugin.video.worldtv/?action=choose_genres)</data>

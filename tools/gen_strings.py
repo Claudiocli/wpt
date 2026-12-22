@@ -143,6 +143,8 @@ STRINGS = {
             "Lingue delle liste per genere (codici, es. ita eng)"),
     30135: ("Italian channel numbering (1 Rai 1, 5 Canale 5...)",
             "Numerazione italiana dei canali (1 Rai 1, 5 Canale 5...)"),
+    30136: ("Use InputStream Adaptive in the TV section (try it if channels stall)",
+            "Usa InputStream Adaptive nella sezione TV (provalo se i canali si bloccano)"),
 }
 
 HEADER = '''# Kodi Media Center language file

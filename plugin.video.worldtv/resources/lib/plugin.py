@@ -368,6 +368,9 @@ class Plugin(object):
         lines.append("[B]TV:[/B] countries=%s region=%s genres=%s" % (
             self.setting_str("tv_countries", "IT"), self.setting_str("tv_region") or "-",
             self.setting_str("tv_genres", "movies documentary religious")))
+        lines.append("[B]InputStream Adaptive TV:[/B] %s (installed: %s)" % (
+            self.setting_bool("tv_use_isa", False),
+            bool(xbmc.getCondVisibility("System.HasAddon(inputstream.adaptive)"))))
         problems = pvrsetup.log_problems(os.path.join(xbmcvfs.translatePath("special://logpath"), "kodi.log"))
         lines.append("")
         lines.append("[B]Log (errori PVR / PVR errors):[/B]")
@@ -581,7 +584,7 @@ class Plugin(object):
                 genre_languages=livetv.parse_list(self.setting_str("tv_genre_languages", "ita")),
                 language=self.language,
                 numbering=self.setting_bool("tv_numbering", True),
-                adaptive_kodi=kodi_version() if self.setting_bool("use_isa", True) and xbmc.getCondVisibility(
+                adaptive_kodi=kodi_version() if self.setting_bool("tv_use_isa", False) and xbmc.getCondVisibility(
                     "System.HasAddon(inputstream.adaptive)") else None,
                 progress=(lambda pct, msg: progress.update(pct, message=msg)) if progress else None,
             )

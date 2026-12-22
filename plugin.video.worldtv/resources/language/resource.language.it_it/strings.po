@@ -342,3 +342,7 @@ msgctxt "#30135"
 msgid "Italian channel numbering (1 Rai 1, 5 Canale 5...)"
 msgstr "Numerazione italiana dei canali (1 Rai 1, 5 Canale 5...)"
 
+msgctxt "#30136"
+msgid "Use InputStream Adaptive in the TV section (try it if channels stall)"
+msgstr "Usa InputStream Adaptive nella sezione TV (provalo se i canali si bloccano)"
+

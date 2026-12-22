@@ -104,7 +104,7 @@ def read_instance_settings(pvr_data_dir):
 
 
 def log_problems(log_path, limit=12, tail_bytes=400 * 1024):
-    """Last error/warning lines of kodi.log about PVR, IPTV Simple or World TV."""
+    """Last error/warning lines of kodi.log about PVR, IPTV Simple, World TV or playback."""
     try:
         with open(log_path, "rb") as handle:
             handle.seek(0, os.SEEK_END)
@@ -112,6 +112,6 @@ def log_problems(log_path, limit=12, tail_bytes=400 * 1024):
             lines = handle.read().decode("utf-8", errors="replace").splitlines()
     except (IOError, OSError):
         return []
-    wanted = ("pvr", "iptvsimple", "worldtv", "epg")
+    wanted = ("pvr", "iptvsimple", "worldtv", "epg", "inputstream", "adaptive", "ffmpeg", "videoplayer", "hls")
     found = [l for l in lines if ("ERROR" in l or "WARNING" in l) and any(w in l.lower() for w in wanted)]
     return [l[-220:] for l in found[-limit:]]

@@ -298,3 +298,15 @@ def test_diagnostics_screen(tmp_path, monkeypatch):
     assert "pvr.iptvsimple: Failed to load playlist" in text and "unrelated" not in text
     assert "/x/channels.m3u" in text and "instance-settings-2.xml:[/B] {'ERROR'" in text
     assert "PVR attivi / enabled:[/B] pvr.iptvsimple" in text
+
+
+def test_tv_inputstream_adaptive_is_optional_and_off_by_default():
+    import re
+    root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugin.video.worldtv", "resources")
+    xml = open(os.path.join(root, "settings.xml"), encoding="utf-8").read()
+    block = re.search(r'<setting id="tv_use_isa"[^>]*label="(\d+)".*?<default>(\w+)</default>', xml, re.S)
+    assert block and block.group(2) == "false"
+    po = open(os.path.join(root, "language", "resource.language.en_gb", "strings.po"), encoding="utf-8").read()
+    assert 'msgctxt "#%s"' % block.group(1) in po
+    src = open(os.path.join(root, "lib", "plugin.py"), encoding="utf-8").read()
+    assert 'setting_bool("tv_use_isa", False)' in src
