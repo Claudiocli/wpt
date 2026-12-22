@@ -21,12 +21,13 @@ import os
 import re
 import time
 import xml.etree.ElementTree as ET
+from urllib.parse import urljoin, urlsplit
 from xml.sax.saxutils import quoteattr
 
 from .catalog import filter_channels
 
 from .keys import display_name, id_key, name_key  # noqa: F401  (re-exported)
-from .m3u import encode_headers
+from .m3u import Channel, encode_headers
 from .localtv import CountryTV, category_name, channel_key, dedupe, numbered
 
 
@@ -158,6 +159,59 @@ def adaptive_props(channel, kodi_major):
         props["inputstream.adaptive.manifest_headers"] = headers
         props["inputstream.adaptive.stream_headers"] = headers
     return props
+
+
+# Some HLS "master" playlists list many qualities (up to 1080p / 8 Mbps).
+# Kodi's player (ffmpeg) analyses ALL of them before showing anything: on a
+# Fire TV Stick that takes so long that the channel never opens, with no
+# error. For these hosts the TV list points straight to one quality.
+# Measured on Canale 5 (Mediaset's CDN): the 720p and 1080p qualities have no
+# H.264 parameter sets in their segments ("non-existing PPS referenced, no
+# frame") and never show a picture; 360p and 540p play fine. Hence the cap.
+PIN_VARIANT_HOSTS = ("cdn-redge.media",)
+PIN_MAX_BANDWIDTH = 3500000   # bits per second: up to 540p
+
+
+def pick_variant(master_text, master_url, max_bandwidth=PIN_MAX_BANDWIDTH):
+    """URL of the best variant not above max_bandwidth (the lowest if all are
+    above it); None when the text is not a master playlist with 2+ variants."""
+    variants, pending = [], None
+    for line in master_text.splitlines():
+        line = line.strip()
+        if line.startswith("#EXT-X-STREAM-INF:"):
+            match = re.search(r"BANDWIDTH=(\d+)", line)
+            pending = int(match.group(1)) if match else 0
+        elif line and not line.startswith("#") and pending is not None:
+            variants.append((pending, urljoin(master_url, line)))
+            pending = None
+    if len(variants) < 2:
+        return None
+    fitting = [v for v in variants if v[0] <= max_bandwidth]
+    return max(fitting)[1] if fitting else min(variants)[1]
+
+
+def pin_variants(rows, epg_ids, fetcher):
+    """Replace master playlists of PIN_VARIANT_HOSTS by one variant.
+
+    Returns (rows, epg_ids, pinned). Anything that goes wrong keeps the
+    original link, so a channel is never made worse.
+    """
+    new_rows, new_ids, pinned = [], dict(epg_ids), 0
+    for number, channel, groups in rows:
+        host = (urlsplit(channel.url).hostname or "").lower()
+        if any(host.endswith(h) for h in PIN_VARIANT_HOSTS) and ".m3u8" in channel.url.lower():
+            try:
+                target = pick_variant(fetcher.get_text(channel.url), channel.url)
+            except Exception:  # offline, blocked, odd content: keep the original
+                target = None
+            if target and target != channel.url:
+                copy = Channel(channel.name, target, channel.logo, channel.group, channel.tvg_id,
+                               channel.headers, channel.props)
+                if channel.url in epg_ids:
+                    new_ids[target] = epg_ids[channel.url]
+                channel, pinned = copy, pinned + 1
+        new_rows.append((number, channel, groups))
+    return new_rows, new_ids, pinned
 
 
 def build_m3u(rows, epg_ids, epg_url="", adaptive_kodi=None):
@@ -334,6 +388,8 @@ def export(catalog, fetcher, out_dir, countries, favourites=None, favourites_gro
         _write_text(guide_path, '<?xml version="1.0" encoding="UTF-8"?>\n<tv></tv>\n')
     result.with_guide = len(epg_ids)
 
+    report(95, "channels.m3u")
+    rows, epg_ids, _pinned = pin_variants(rows, epg_ids, fetcher)
     _write_text(os.path.join(out_dir, "channels.m3u"), build_m3u(rows, epg_ids, adaptive_kodi=adaptive_kodi))
     _write_text(os.path.join(out_dir, "last_export"), str(int(time.time())))
     report(100, "")

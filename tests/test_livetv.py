@@ -317,3 +317,46 @@ def test_dedupe_avoids_bare_ip_and_plain_http():
     only_ip = parse_m3u('#EXTM3U\n#EXTINF:-1 tvg-id="X.it",X\nhttp://1.2.3.4/x.m3u8\n'
                         '#EXTINF:-1 tvg-id="X.it",X (720p)\nhttps://cdn.example.org/x.m3u8\n')
     assert localtv.dedupe(only_ip)[0].url.startswith("https://cdn.example.org")
+
+
+MASTER = (
+    "#EXTM3U\n"
+    '#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=1192000,RESOLUTION=960x540\nplaylist.m3u8?bitrate=1192000\n'
+    '#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=8192000,RESOLUTION=1920x1080\nplaylist.m3u8?bitrate=8192000\n'
+    '#EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=5192000,RESOLUTION=1280x720\nplaylist.m3u8?bitrate=5192000\n'
+)
+
+
+def test_pick_variant():
+    url = "https://n-5-1.eu.cdn-redge.media/live/canale_5/playlist.m3u8"
+    assert livetv.pick_variant(MASTER, url).endswith("canale_5/playlist.m3u8?bitrate=1192000")
+    assert livetv.pick_variant(MASTER, url, max_bandwidth=6000000).endswith("bitrate=5192000")
+    assert livetv.pick_variant(MASTER, url, max_bandwidth=100).endswith("bitrate=1192000")  # all too big: lowest
+    assert livetv.pick_variant("#EXTM3U\n#EXTINF:2,\nseg.ts\n", url) is None               # not a master
+    assert livetv.pick_variant(MASTER.split("#EXT-X-STREAM-INF")[0] + "#EXT-X-STREAM-INF:BANDWIDTH=1\nonly.m3u8\n", url) is None
+
+
+def test_pin_variants_only_for_listed_hosts_and_never_worse():
+    from resources.lib.m3u import Channel
+    master_url = "https://n-5-1.eu.cdn-redge.media/live/canale_5/playlist.m3u8"
+    other_url = "https://other.example.org/live/playlist.m3u8"
+    rows = [(5, Channel("Canale 5", master_url, tvg_id="Canale5.it"), ["Italia"]),
+            (6, Channel("Other", other_url), ["Italia"]),
+            (7, Channel("Broken", "https://x.cdn-redge.media/b.m3u8"), ["Italia"])]
+
+    class Fetcher(object):
+        calls = []
+
+        def get_text(self, url, ttl=None):
+            self.calls.append(url)
+            if "x.cdn-redge" in url:
+                raise IOError("offline")
+            return MASTER
+
+    fetcher = Fetcher()
+    new_rows, ids, pinned = livetv.pin_variants(rows, {master_url: "Canale5.it@HD"}, fetcher)
+    assert pinned == 1 and fetcher.calls == [master_url, "https://x.cdn-redge.media/b.m3u8"]
+    assert new_rows[0][1].url.endswith("bitrate=1192000") and new_rows[0][1].tvg_id == "Canale5.it"
+    assert ids[new_rows[0][1].url] == "Canale5.it@HD"          # guide id follows the new link
+    assert new_rows[1][1].url == other_url and new_rows[2][1].url.endswith("/b.m3u8")
+    assert master_url == rows[0][1].url                         # input untouched
