@@ -87,3 +87,53 @@ class DialogProgressBG(object):
 
     def close(self):
         pass
+
+
+ACTION_MOVE_LEFT, ACTION_MOVE_RIGHT, ACTION_MOVE_UP, ACTION_MOVE_DOWN = 1, 2, 3, 4
+ACTION_SELECT_ITEM, ACTION_PREVIOUS_MENU, ACTION_NAV_BACK = 7, 10, 92
+windows = []
+
+
+class Action(object):
+    def __init__(self, action_id):
+        self.action_id = action_id
+
+    def getId(self):
+        return self.action_id
+
+
+class _Control(object):
+    def __init__(self, x, y, w, h, *args, **kwargs):
+        self.x, self.y, self.label = x, y, args[0] if args and isinstance(args[0], str) and kwargs.get("textColor") else ""
+        self.kwargs = kwargs
+
+    def setLabel(self, label):
+        self.label = label
+
+    def setPosition(self, x, y):
+        self.x, self.y = x, y
+
+
+class ControlImage(_Control):
+    pass
+
+
+class ControlLabel(_Control):
+    def __init__(self, x, y, w, h, label="", **kwargs):
+        _Control.__init__(self, x, y, w, h, **kwargs)
+        self.label = label
+
+
+class Window(object):
+    def __init__(self, *args):
+        self.controls, self.closed, self.shown = [], False, False
+        windows.append(self)
+
+    def addControl(self, control):
+        self.controls.append(control)
+
+    def doModal(self):
+        self.shown = True
+
+    def close(self):
+        self.closed = True

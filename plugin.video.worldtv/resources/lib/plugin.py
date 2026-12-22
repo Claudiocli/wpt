@@ -18,7 +18,7 @@ import xbmcvfs
 from .catalog import (IptvOrg, channels_in_group, filter_channels, flag_url,
                       group_names, search_channels)
 from . import livetv, localtv, pvrsetup
-from . import onair
+from . import onair, teletext_ui
 from .fetcher import Fetcher, FetchError, probe
 from .m3u import Channel, encode_headers, parse_m3u
 from .storage import ChannelList
@@ -169,6 +169,7 @@ class Plugin(object):
     def root(self):
         menu = [
             (30138, "onair", None),
+            (30143, "teletext", None),
             (30000, "countries", "flag"),
             (30001, "categories", None),
             (30002, "languages", None),
@@ -179,9 +180,16 @@ class Plugin(object):
             (30028, "tv_setup", None),
             (30052, "diagnostics", None),
         ]
-        items = [self.folder(self.tr(label), self.url_for(action)) for label, action, _ in menu]
+        items = [self.folder(self.tr(label), self.url_for(action)) for label, action, _ in menu
+                 if action != "teletext"]
+        items.insert(1, self._teletext_item())
         items.append((self.url_for("settings"), self._settings_item(), False))
         self.end(items, content="files", sort=False)
+
+    def _teletext_item(self):
+        item = xbmcgui.ListItem(label=self.tr(30143), offscreen=True)
+        item.setArt({"thumb": self.icon, "icon": self.icon, "fanart": self.fanart})
+        return self.url_for("teletext"), item, False
 
     def _settings_item(self):
         item = xbmcgui.ListItem(label=self.tr(30007), offscreen=True)
@@ -431,6 +439,23 @@ class Plugin(object):
             self._set_info(item, channel.name, "[CR]".join(plot))
             items.append((url, item, is_folder))
         self.end(items, content="videos", sort=False, cache=False)
+
+    def teletext_view(self):
+        index = onair.load_index(os.path.join(self.tv_dir, "onair.json"))
+        if not index or not index["channels"]:
+            xbmcgui.Dialog().ok(self.tr(30138), self.tr(30139))
+            return xbmcplugin.endOfDirectory(self.handle, succeeded=False)
+
+        def play(entry):
+            payload = json.dumps(entry["channel"], separators=(",", ":"))
+            xbmc.executebuiltin("PlayMedia(%s)" % self.url_for("play", ch=payload))
+
+        footer = [self.tr(code) for code in (30144, 30145, 30146, 30147)]
+        window = teletext_ui.TeletextWindow(index["channels"], play, teletext_ui.texture_path(self.addon_path),
+                                            self.tr(30138).upper(), footer)
+        window.doModal()
+        del window
+        xbmcplugin.endOfDirectory(self.handle, succeeded=False)
 
     # -- favourites / recent -----------------------------------------------------
     def favourites_view(self):
@@ -777,6 +802,7 @@ class Plugin(object):
             "tv_setup": self.tv_setup,
             "diagnostics": self.diagnostics,
             "onair": self.onair_view,
+            "teletext": self.teletext_view,
             "regions": self.regions,
             "region_list": self.region_list,
             "choose_region": self.choose_region,

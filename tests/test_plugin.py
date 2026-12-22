@@ -58,7 +58,7 @@ def labels():
 def test_root_menu():
     d = run()
     assert d["succeeded"] is True
-    assert labels() == ["#30138", "#30000", "#30001", "#30002", "#30003", "#30006", "#30004", "#30005", "#30028", "#30052", "#30007"]
+    assert labels() == ["#30138", "#30143", "#30000", "#30001", "#30002", "#30003", "#30006", "#30004", "#30005", "#30028", "#30052", "#30007"]
 
 
 def test_countries_use_bundled_fallback_with_flags():
@@ -336,3 +336,30 @@ def test_on_air_screen(tmp_path):
     os.remove(os.path.join(tv, "onair.json"))
     d = run("?action=onair")
     assert d["succeeded"] is False
+
+
+def test_teletext_window(tmp_path):
+    from resources.lib import onair
+    tv = os.path.join(xbmcaddon.info["profile"], "tv")
+    os.makedirs(tv)
+    now = int(time.time())
+    chans = [{"number": n, "name": "Ch %d" % n, "channel": {"name": "Ch %d" % n, "url": "http://c/%d.m3u8" % n},
+              "programmes": [[now - 60, now + 600, "News", ""]]} for n in range(1, 4)]
+    onair.write_index(os.path.join(tv, "onair.json"), {"generated": now, "channels": chans})
+    del xbmcgui.windows[:]
+    d = run("?action=teletext")
+    window = xbmcgui.windows[0]
+    assert window.shown and d["succeeded"] is False
+    texts = [c.label for c in window.controls]
+    assert "P100" in texts and "CH 1" in texts and "CH 3" in texts
+
+    window.onAction(xbmcgui.Action(xbmcgui.ACTION_MOVE_DOWN))      # second channel
+    window.onAction(xbmcgui.Action(xbmcgui.ACTION_SELECT_ITEM))
+    assert window.closed
+    assert any(b.startswith("PlayMedia(") and "action=play" in b for b in xbmc.builtins)
+
+    window2 = xbmcgui.Window()
+    assert not window2.closed
+    os.remove(os.path.join(tv, "onair.json"))
+    d = run("?action=teletext")
+    assert d["succeeded"] is False and len(xbmcgui.windows) == 2   # no data: no new window

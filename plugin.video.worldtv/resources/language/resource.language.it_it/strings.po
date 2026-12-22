@@ -370,3 +370,23 @@ msgctxt "#30142"
 msgid "Guide not available"
 msgstr "Guida non disponibile"
 
+msgctxt "#30143"
+msgid "On air - teletext style"
+msgstr "Ora in onda - stile Televideo"
+
+msgctxt "#30144"
+msgid "< PAGE"
+msgstr "< PAGINA"
+
+msgctxt "#30145"
+msgid "PAGE >"
+msgstr "PAGINA >"
+
+msgctxt "#30146"
+msgid "UP/DOWN: CHOOSE"
+msgstr "SU/GIU: SCEGLI"
+
+msgctxt "#30147"
+msgid "OK: WATCH"
+msgstr "OK: GUARDA"
+

@@ -159,6 +159,11 @@ STRINGS = {
     30140: ("Now", "Adesso"),
     30141: ("Next", "Dopo"),
     30142: ("Guide not available", "Guida non disponibile"),
+    30143: ("On air - teletext style", "Ora in onda - stile Televideo"),
+    30144: ("< PAGE", "< PAGINA"),
+    30145: ("PAGE >", "PAGINA >"),
+    30146: ("UP/DOWN: CHOOSE", "SU/GIU: SCEGLI"),
+    30147: ("OK: WATCH", "OK: GUARDA"),
 }
 
 HEADER = '''# Kodi Media Center language file
