@@ -413,16 +413,16 @@ def test_self_test_and_last_errors(tmp_path):
     fetcher._download = lambda url: pages[url]          # the real Fetcher has this method
     catalog = IptvOrg(fetcher, data_dir=DATA_DIR)
     lines = livetv.self_test(catalog, fetcher, "IT", {}, DATA_DIR)
-    assert lines[0].startswith("download: ") and "numbered:" in lines[-1]
+    assert lines[0].startswith("base address: ") and lines[1].startswith("download: ") and "numbered:" in lines[-1]
 
     pages["https://iptv-org.github.io/iptv/countries/it.m3u"] = "<html>blocked</html>"
     lines = livetv.self_test(catalog, fetcher, "IT", {}, DATA_DIR)
-    assert "0 channels" in lines[0] and "blocked" in lines[1]
+    assert "0 channels" in lines[1] and "blocked" in lines[2]
 
     def boom(url):
         raise IOError("Connection reset")
     fetcher._download = boom
-    assert "download: OSError Connection reset (test_livetv.py:" in livetv.self_test(catalog, fetcher, "IT")[0]
+    assert "download: OSError Connection reset (test_livetv.py:" in livetv.self_test(catalog, fetcher, "IT")[1]
 
     offline = FakeFetcher({})
     out = tmp_path / "tv"

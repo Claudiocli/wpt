@@ -1,6 +1,7 @@
 import json
 import os
 
+import pytest
 from conftest import ADDON, SAMPLE_M3U
 from resources.lib.catalog import (IptvOrg, channels_in_group, filter_channels, flag_url,
                                    group_names, search_channels)
@@ -84,3 +85,14 @@ def test_flag_url():
     assert flag_url("IT") == "https://flagcdn.com/w320/it.png"
     assert flag_url("UK") == "https://flagcdn.com/w320/gb.png"
     assert flag_url("INT") == ""
+
+
+def test_custom_base_url_falls_back_to_the_standard_one():
+    pages = {"https://iptv-org.github.io/iptv/countries/it.m3u": "#EXTM3U\n#EXTINF:-1,A\nhttp://a/1.m3u8\n",
+             "https://iptv-org.github.io/api/countries.json": '[{"code": "IT", "name": "Italy"}]'}
+    cat = IptvOrg(FakeFetcher(pages), base_url="https://iptv-org.githu.io/")   # typo in the setting
+    assert [c.name for c in cat.channels("countries", "IT")] == ["A"]
+    assert cat.failed_base_url == "https://iptv-org.githu.io" and cat.base_url == "https://iptv-org.github.io"
+    assert [c["code"] for c in IptvOrg(FakeFetcher(pages), base_url="https://typo.example").countries()] == ["IT"]
+    with pytest.raises(FetchError):                                   # the standard one fails too: error stays
+        IptvOrg(FakeFetcher({}), base_url="https://typo.example").channels("countries", "IT")

@@ -430,6 +430,7 @@ def self_test(catalog, fetcher, country, filters=None, data_dir=None):
         lines.append("%s: %s %s (%s:%d)" % (step, type(exc).__name__, str(exc)[:90],
                                             os.path.basename(frame.filename), frame.lineno))
 
+    lines.append("base address: %s" % catalog.base_url)
     try:
         text = fetcher._download(catalog.playlist_url("countries", country))
     except Exception as exc:

@@ -44,6 +44,7 @@ class IptvOrg(object):
     def __init__(self, fetcher, base_url=DEFAULT_BASE_URL, data_dir=None):
         self.fetcher = fetcher
         self.base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
+        self.failed_base_url = None  # a custom address that did not work (typo, dead mirror)
         self.data_dir = data_dir
 
     # -- URLs ----------------------------------------------------------------
@@ -58,8 +59,19 @@ class IptvOrg(object):
         return "%s/iptv/index.m3u" % self.base_url
 
     # -- helpers -------------------------------------------------------------
+    def _text(self, path, validate=None):
+        """Download base_url + path; if a custom address fails, use the standard one."""
+        try:
+            return self.fetcher.get_text(self.base_url + path, validate=validate)
+        except Exception:
+            if self.base_url == DEFAULT_BASE_URL:
+                raise
+            text = self.fetcher.get_text(DEFAULT_BASE_URL + path, validate=validate)
+            self.failed_base_url, self.base_url = self.base_url, DEFAULT_BASE_URL
+            return text
+
     def _api(self, name):
-        return json.loads(self.fetcher.get_text(self.api_url(name)))
+        return json.loads(self._text("/api/%s.json" % name))
 
     def _bundled(self, name):
         if not self.data_dir:
@@ -118,10 +130,10 @@ class IptvOrg(object):
         return result
 
     def channels(self, kind, code):
-        return parse_m3u(self.fetcher.get_text(self.playlist_url(kind, code), validate=has_channels))
+        return parse_m3u(self._text("/iptv/%s/%s.m3u" % (kind, code.lower()), validate=has_channels))
 
     def all_channels(self):
-        return parse_m3u(self.fetcher.get_text(self.index_url(), validate=has_channels))
+        return parse_m3u(self._text("/iptv/index.m3u", validate=has_channels))
 
 
 # Brands of pay-TV services: such channels are not legitimately free, so a

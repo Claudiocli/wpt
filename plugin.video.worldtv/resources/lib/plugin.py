@@ -375,6 +375,10 @@ class Plugin(object):
         lines.append("[B]InputStream Adaptive TV:[/B] %s (installed: %s)" % (
             self.setting_bool("tv_use_isa", False),
             bool(xbmc.getCondVisibility("System.HasAddon(inputstream.adaptive)"))))
+        custom = self.setting_str("base_url")
+        if custom and custom.rstrip("/") != "https://iptv-org.github.io":
+            lines.append("[B]ATTENZIONE / WARNING:[/B] indirizzo base modificato / custom base address: %s "
+                         "(Impostazioni avanzate / Advanced settings)" % custom)
         lines.append("[B]Rete / Network:[/B]")
         for label, address in (("iptv-org.github.io", "https://iptv-org.github.io/iptv/countries/it.m3u"),
                                ("raw.githubusercontent.com", REPO_PROBE_URL)):
