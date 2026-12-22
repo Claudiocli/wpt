@@ -106,3 +106,24 @@ def test_gzip_bomb_refused(tmp_path, monkeypatch):
     f = Fetcher(str(tmp_path), opener=Opener(gzip.compress(b"a" * 100000)))
     with pytest.raises(FetchError):
         f.get_text("https://x/bomb")
+
+
+def test_useless_answers_are_not_kept(tmp_path):
+    valid = lambda text: "#EXTINF" in text  # noqa: E731
+    good = b"#EXTM3U\n#EXTINF:-1,A\nhttp://a\n"
+    # an empty answer is refused and not cached
+    f = Fetcher(str(tmp_path), ttl_seconds=3600, opener=Opener(b""))
+    with pytest.raises(FetchError):
+        f.get_text("https://x/list", validate=valid)
+    assert not os.path.exists(f._cache_path("https://x/list"))
+    # a good answer is cached; a later bad one does not replace it
+    Fetcher(str(tmp_path), ttl_seconds=0, opener=Opener(good)).get_text("https://x/list", validate=valid)
+    bad = Fetcher(str(tmp_path), ttl_seconds=0, opener=Opener(b"<html>error</html>"))
+    assert "#EXTINF" in bad.get_text("https://x/list", validate=valid)
+    # a bad answer cached earlier (before this check existed) is ignored, even if fresh
+    path = f._cache_path("https://x/old")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as handle:
+        handle.write("")
+    fresh = Fetcher(str(tmp_path), ttl_seconds=3600, opener=Opener(good))
+    assert "#EXTINF" in fresh.get_text("https://x/old", validate=valid)

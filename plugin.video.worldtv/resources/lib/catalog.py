@@ -35,6 +35,11 @@ def normalize(text):
     return "".join(c for c in text if not unicodedata.combining(c)).lower()
 
 
+def has_channels(text):
+    """An empty answer or an error page is not a channel list."""
+    return "#EXTINF" in text
+
+
 class IptvOrg(object):
     def __init__(self, fetcher, base_url=DEFAULT_BASE_URL, data_dir=None):
         self.fetcher = fetcher
@@ -113,10 +118,10 @@ class IptvOrg(object):
         return result
 
     def channels(self, kind, code):
-        return parse_m3u(self.fetcher.get_text(self.playlist_url(kind, code)))
+        return parse_m3u(self.fetcher.get_text(self.playlist_url(kind, code), validate=has_channels))
 
     def all_channels(self):
-        return parse_m3u(self.fetcher.get_text(self.index_url()))
+        return parse_m3u(self.fetcher.get_text(self.index_url(), validate=has_channels))
 
 
 # Brands of pay-TV services: such channels are not legitimately free, so a

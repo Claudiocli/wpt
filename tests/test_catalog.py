@@ -15,11 +15,14 @@ class FakeFetcher(object):
         self.pages = pages
         self.requested = []
 
-    def get_text(self, url, ttl=None):
+    def get_text(self, url, ttl=None, validate=None):
         self.requested.append(url)
         if url not in self.pages:
             raise FetchError(url)
-        return self.pages[url]
+        text = self.pages[url]
+        if validate is not None and not validate(text):
+            raise FetchError("unexpected content: " + url)
+        return text
 
 
 def test_urls():

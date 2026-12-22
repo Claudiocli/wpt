@@ -127,8 +127,11 @@ class Fetcher(object):
         os.replace(path + ".tmp", path)
         return path
 
-    def get_text(self, url, ttl=None):
-        """Return the content of ``url`` (http(s) URL or local file path)."""
+    def get_text(self, url, ttl=None, validate=None):
+        """Return the content of ``url`` (http(s) URL or local file path).
+
+        validate: optional function(text) -> bool. An answer it rejects is never
+        cached and never returned; an older cached copy is used instead."""
         if not url.lower().startswith(("http://", "https://")):
             path = url[7:] if url.startswith("file://") else url
             try:
@@ -142,13 +145,20 @@ class Fetcher(object):
         path = self._cache_path(url)
         has_cache = os.path.isfile(path)
         if has_cache and ttl > 0 and time.time() - os.path.getmtime(path) < ttl:
-            return self._read_cache(path)
+            cached = self._read_cache(path)
+            if validate is None or validate(cached):
+                return cached
+            # a bad answer was cached earlier (empty list, error page): ignore it
 
         try:
             text = self._download(url)
-        except Exception as exc:  # network errors of any kind
+            if validate is not None and not validate(text):
+                raise FetchError("unexpected content (%d bytes)" % len(text))
+        except Exception as exc:  # network errors of any kind, or a useless answer
             if has_cache:
-                return self._read_cache(path)
+                cached = self._read_cache(path)
+                if validate is None or validate(cached):
+                    return cached
             raise FetchError("Cannot download %s: %s" % (url, exc))
 
         try:
