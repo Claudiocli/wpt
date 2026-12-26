@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channels>
+  <channel site="raiplay.it" site_id="rai-1" lang="it" xmltv_id="Rai1.it@SD">RAI 1</channel>
+  <channel site="raiplay.it" site_id="rai-2" lang="it" xmltv_id="Rai2.it@SD">RAI 2</channel>
+  <channel site="raiplay.it" site_id="rai-3" lang="it" xmltv_id="Rai3.it@HD">RAI 3</channel>
+  <channel site="raiplay.it" site_id="rai-4" lang="it" xmltv_id="Rai4.it@SD">RAI 4</channel>
+  <channel site="raiplay.it" site_id="rai-5" lang="it" xmltv_id="Rai5.it@SD">RAI 5</channel>
+  <channel site="raiplay.it" site_id="rai-gulp" lang="it" xmltv_id="RaiGulp.it@SD">RAI GULP</channel>
+  <channel site="raiplay.it" site_id="rai-movie" lang="it" xmltv_id="RaiMovie.it@SD">RAI MOVIE</channel>
+  <channel site="raiplay.it" site_id="rai-news-24" lang="it" xmltv_id="RaiNews24.it@SD">RAI NEWS 24</channel>
+  <channel site="raiplay.it" site_id="rai-premium" lang="it" xmltv_id="RaiPremium.it@SD">RAI PREMIUM</channel>
+  <channel site="raiplay.it" site_id="italiana" lang="it" xmltv_id="Italiana.it@SD">ITALIANA</channel>
+  <channel site="raiplay.it" site_id="rai-sport" lang="it" xmltv_id="RaiSport.it@SD">RAI SPORT</channel>
+  <channel site="raiplay.it" site_id="rai-storia" lang="it" xmltv_id="RaiStoria.it@SD">RAI STORIA</channel>
+  <channel site="raiplay.it" site_id="rai-yoyo" lang="it" xmltv_id="RaiYoyo.it@SD">RAI YOYO</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="C5" lang="it" xmltv_id="Canale5.it@SD">Canale 5</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="I1" lang="it" xmltv_id="Italia1.it@SD">Italia 1</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="I2" lang="it" xmltv_id="Italia2.it@SD">Italia 2</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="KA" lang="it" xmltv_id="La5.it@SD">La5</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="KB" lang="it" xmltv_id="Boing.it@SD">Boing</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="KF" lang="it" xmltv_id="TGCom24.it@SD">TGCom 24</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="KI" lang="it" xmltv_id="Iris.it@SD">Iris</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="KQ" lang="it" xmltv_id="MediasetExtra.it@SD">Mediaset Extra</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="LA" lang="it" xmltv_id="Cartoonito.it@SD">Cartoonito</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="LB" lang="it" xmltv_id="20.it@SD">20 Mediaset</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="LT" lang="it" xmltv_id="TopCrime.it@SD">Top Crime</channel>
+  <channel site="mediasetinfinity.mediaset.it" site_id="R4" lang="it" xmltv_id="Rete4.it@SD">Rete 4</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#308" lang="it" xmltv_id="ClassCNBC.it@SD">Class CNBC</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#318" lang="it" xmltv_id="ComedyCentral.it@SD">Comedy Central</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#319" lang="it" xmltv_id="LA7d.it@HD">LA7 HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#320" lang="it" xmltv_id="Nickelodeon.it@SD">Nickelodeon</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#460" lang="it" xmltv_id="DeAKids.it@SD">DeAKids</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#461" lang="it" xmltv_id="NickJr.it@SD">Nick Jr</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#462" lang="it" xmltv_id="DeejayTV.it@SD">Deejay TV</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#520" lang="it" xmltv_id="CacciaePesca.it@SD">CACCIA e Pesca</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#6000" lang="it" xmltv_id="SuperTennis.it@HD">SuperTennis HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#6220" lang="it" xmltv_id="PescaeCaccia.it@SD">Caccia e PESCA</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#6460" lang="it" xmltv_id="Super.it@SD">Super!</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#6611" lang="it" xmltv_id="HorseTV.it@SD">Horse TV HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#6885" lang="it" xmltv_id="RTL1025TV.it@HD">RTL 102.5 HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#7587" lang="it" xmltv_id="ACISportTV.it@SD">ACI Sport TV</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#7588" lang="it" xmltv_id="TV2000.it@HD">TV2000 HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#7767" lang="it" xmltv_id="SkyArte.it@HD">Sky Arte</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#8195" lang="it" xmltv_id="TV8.it@HD">TV8 HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#8213" lang="it" xmltv_id="RadioNorbaTV.it@SD">RADIONORBA TV</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#8293" lang="it" xmltv_id="EQUtv.it@SD">EQUtv</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#8336" lang="it" xmltv_id="SkyCrime.it@HD">Sky Crime</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9034" lang="it" xmltv_id="SkyCinemaDue.it@SD">Sky Cinema Due</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9037" lang="it" xmltv_id="SkyCinemaUno.it@Plus24">Sky Cinema Uno +24</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9039" lang="it" xmltv_id="SkyCinemaComedy.it@SD">Sky Cinema Comedy</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9042" lang="it" xmltv_id="SkyCinemaFamily.it@SD">Sky Cinema Family</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9047" lang="it" xmltv_id="SkyCinemaCollection.it@SD">Sky Cinema Collection</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9050" lang="it" xmltv_id="SkyCinemaAction.it@SD">Sky Cinema Action</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9099" lang="it" xmltv_id="GamberoRossoChannel.it@HD">Gambero Rosso HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9102" lang="it" xmltv_id="SkySportMotoGP.it@SD">Sky Sport MotoGP</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9103" lang="it" xmltv_id="SkySportMax.it@SD">Sky Sport Max</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9195" lang="it" xmltv_id="MTV.it@HD">MTV HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9513" lang="it" xmltv_id="MilanTV.it@SD">Milan TV</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9693" lang="it" xmltv_id="CartoonNetwork.it@HD">Cartoon Network</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9833" lang="it" xmltv_id="RadioItaliaTV.it@HD">Radio Italia TV HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9893" lang="it" xmltv_id="InterTV.it@SD">Inter TV</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#10515" lang="it" xmltv_id="SkyCinemaSuspense.it@SD">Sky Cinema Suspense</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#10518" lang="it" xmltv_id="SkyCinemaDrama.it@SD">Sky Cinema Drama</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#10616" lang="it" xmltv_id="Radiofreccia.it@HD">RADIOFRECCIA HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#10893" lang="it" xmltv_id="Cine34.it@HD">Cine34 HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#10993" lang="it" xmltv_id="RadioMonteCarloTV.it@SD">Radio Monte Carlo</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#11237" lang="it" xmltv_id="SkySportTennis.it@SD">Sky Sport Tennis</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#11239" lang="it" xmltv_id="SkyDocumentaries.it@SD">Sky Documentaries</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#11244" lang="it" xmltv_id="SkySerie.it@SD">Sky Serie</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#11246" lang="it" xmltv_id="SkyInvestigation.it@SD">Sky Investigation</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#11342" lang="it" xmltv_id="Twentyseven.it@HD">27Twentyseven HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#11402" lang="it" xmltv_id="ZonaDAZN.it@SD">DAZN 1</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#11712" lang="it" xmltv_id="Value24TV.it@SD">VALUE 24 TV</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#12116" lang="it" xmltv_id="Nove.it@HD">NOVE HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#12117" lang="it" xmltv_id="RealTime.it@HD">Real Time HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#11430" lang="it" xmltv_id="La7Cinema.it@HD">LA7CINEMA</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#12126" lang="it" xmltv_id="Giallo.it@SD">GIALLO</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#12120" lang="it" xmltv_id="DMAX.it@HD">DMAX HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#12131" lang="it" xmltv_id="DiscoveryTurbo.it@SD">Discovery Turbo</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#12123" lang="it" xmltv_id="FoodNetwork.it@HD">Food Network HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#12127" lang="it" xmltv_id="HGTV.it@HD">HGTV HD</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#9097" lang="it" xmltv_id="SkySportUno.it@SD">Sky Sport Uno</channel>
+  <channel site="guidatv.sky.it" site_id="DTH#12124" lang="it" xmltv_id="DiscoveryChannel.it@SD">Discovery</channel>
+  <channel site="guida.tv" site_id="766555/la-7" lang="it" xmltv_id="LA7.it@SD">LA 7</channel>
+  <channel site="guida.tv" site_id="55717668/7-gold" lang="it" xmltv_id="7Gold.it@SD">7 Gold</channel>
+  <channel site="guida.tv" site_id="65767765/alma" lang="it" xmltv_id="AlmaTV.it@SD">Alma</channel>
+  <channel site="guida.tv" site_id="68797878/donna-tv" lang="it" xmltv_id="DonnaTV.it@SD">Donna TV</channel>
+  <channel site="guida.tv" site_id="75507384/k2" lang="it" xmltv_id="K2.it@SD">K2</channel>
+  <channel site="guida.tv" site_id="82696849/rai-scuola" lang="it" xmltv_id="RaiScuola.it@SD">Rai Scuola</channel>
+  <channel site="guida.tv" site_id="83807384/sport-italia" lang="it" xmltv_id="Sportitalia.it@SD">Sport Italia</channel>
+  <channel site="superguidatv.it" site_id="boing-plus/577" lang="it" xmltv_id="BoingPlus.it@SD">Boing Plus</channel>
+  <channel site="superguidatv.it" site_id="lazio-style-channel/sky-sport/58" lang="it" xmltv_id="LazioStyleChannel.it@SD">Lazio Style Channel</channel>
+  <channel site="superguidatv.it" site_id="qvc/242" lang="it" xmltv_id="QVC.it@SD">QVC</channel>
+  <channel site="superguidatv.it" site_id="r101/463" lang="it" xmltv_id="R101TV.it@SD">R101</channel>
+  <channel site="tv.blue.ch" site_id="80" lang="it" xmltv_id="CanaleItalia.it@SD">Canale Italia</channel>
+  <channel site="tv.blue.ch" site_id="101" lang="it" xmltv_id="ClassTVModa.it@SD">Class TV Moda</channel>
+  <channel site="tv.blue.ch" site_id="593" lang="it" xmltv_id="Telenova.it@SD">Telenova</channel>
+  <channel site="tv.blue.ch" site_id="643" lang="it" xmltv_id="UniNettunoUniversityTV.it@SD">UniNettuno University TV</channel>
+  <channel site="tv.blue.ch" site_id="1380" lang="it" xmltv_id="AntennaTre.it@SD">Antenna 3</channel>
+  <channel site="tv.blue.ch" site_id="1644" lang="it" xmltv_id="ItalianFishingTV.it@SD">Italian Fishing TV</channel>
+  <channel site="tv.blue.ch" site_id="1645" lang="it" xmltv_id="EspansioneTV.it@SD">Espansione TV</channel>
+  <channel site="tv.blue.ch" site_id="1808" lang="it" xmltv_id="CameradeiDeputati.it@SD">Camera dei Deputati</channel>
+  <channel site="tv.blue.ch" site_id="1811" lang="it" xmltv_id="GOTVCanale163.it@SD">GO-TV Canale 63</channel>
+  <channel site="tv.blue.ch" site_id="1951" lang="it" xmltv_id="ParolediVita.it@SD">Parole di Vita</channel>
+  <channel site="tv.blue.ch" site_id="2028" lang="it" xmltv_id="RaiItalia.it@EuropeAfrica">RAI Italia</channel>
+  <channel site="tv.blue.ch" site_id="2049" lang="it" xmltv_id="SportitaliaSolocalcio.it@SD">SI Solocalcio</channel>
+  <channel site="tv.blue.ch" site_id="2054" lang="it" xmltv_id="BikeChannel.it@SD">Bike Channel</channel>
+  <channel site="tv.blue.ch" site_id="2060" lang="it" xmltv_id="TrentinoTV.it@SD">Trentino TV</channel>
+  <channel site="tv.blue.ch" site_id="2113" lang="it" xmltv_id="Rete55.it@SD">Rete 55</channel>
+  <channel site="tvprofil.com" site_id="al/programacioni#mediaset-italia" lang="hr" xmltv_id="MediasetItalia.it@SD">Mediaset Italia</channel>
+</channels>
